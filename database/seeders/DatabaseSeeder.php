@@ -1,0 +1,20 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seeder bersama untuk masa persiapan.
+     * Semua data adalah data contoh (dummy), bukan data warga.
+     */
+    public function run(): void
+    {
+        $this->call([
+            MasterDataSeeder::class,   // posyandu, akun, kader, orang tua, balita
+            JenisVaksinSeeder::class,  // master vaksin untuk PBI-11
+        ]);
+    }
+}
