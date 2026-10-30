@@ -27,8 +27,8 @@ class StoreArtikelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'judul'    => ['required', 'string', 'max:255'],
-            'isi'      => ['required', 'string'],
+            'judul' => ['required', 'string', 'max:255'],
+            'isi' => ['required', 'string'],
             'kategori' => ['required', Rule::in(Artikel::KATEGORI_LIST)],
         ];
     }
@@ -39,10 +39,10 @@ class StoreArtikelRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'judul.required'    => 'Judul artikel wajib diisi.',
-            'isi.required'      => 'Isi artikel wajib diisi.',
+            'judul.required' => 'Judul artikel wajib diisi.',
+            'isi.required' => 'Isi artikel wajib diisi.',
             'kategori.required' => 'Kategori artikel wajib dipilih.',
-            'kategori.in'       => 'Kategori yang dipilih tidak valid.',
+            'kategori.in' => 'Kategori yang dipilih tidak valid.',
         ];
     }
 }

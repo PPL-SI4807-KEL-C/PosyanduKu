@@ -37,9 +37,9 @@ class ArtikelController extends Controller
             ->withQueryString();
 
         return view('kader.artikel.index', [
-            'artikel'       => $artikel,
+            'artikel' => $artikel,
             'kategoriAktif' => $kategori,
-            'kategoriList'  => Artikel::KATEGORI_LABEL,
+            'kategoriList' => Artikel::KATEGORI_LABEL,
         ]);
     }
 
@@ -58,9 +58,9 @@ class ArtikelController extends Controller
             ->withQueryString();
 
         return view('kader.artikel.publik', [
-            'artikel'       => $artikel,
+            'artikel' => $artikel,
             'kategoriAktif' => $kategori,
-            'kategoriList'  => Artikel::KATEGORI_LABEL,
+            'kategoriList' => Artikel::KATEGORI_LABEL,
         ]);
     }
 
@@ -87,7 +87,7 @@ class ArtikelController extends Controller
         $artikel = Artikel::create([
             ...$request->validated(),
             'penulis_id' => 1,
-            'status'     => Artikel::STATUS_DRAFT,
+            'status' => Artikel::STATUS_DRAFT,
         ]);
 
         return redirect()
@@ -98,7 +98,7 @@ class ArtikelController extends Controller
     public function edit(Artikel $artikel): View
     {
         return view('kader.artikel.edit', [
-            'artikel'      => $artikel,
+            'artikel' => $artikel,
             'kategoriList' => Artikel::KATEGORI_LABEL,
         ]);
     }
@@ -120,7 +120,7 @@ class ArtikelController extends Controller
         if (! $artikel->isDraft()) {
             return redirect()
                 ->route('kader.artikel.index')
-                ->with('gagal', "Hanya artikel berstatus draft yang dapat dihapus. Arsipkan artikel ini terlebih dahulu.");
+                ->with('gagal', 'Hanya artikel berstatus draft yang dapat dihapus. Arsipkan artikel ini terlebih dahulu.');
         }
 
         $judul = $artikel->judul;

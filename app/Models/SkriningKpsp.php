@@ -42,8 +42,8 @@ class SkriningKpsp extends Model
 
     /** @var array<string, string> */
     public const HASIL_LABEL = [
-        self::HASIL_SESUAI       => 'Sesuai',
-        self::HASIL_MERAGUKAN    => 'Meragukan',
+        self::HASIL_SESUAI => 'Sesuai',
+        self::HASIL_MERAGUKAN => 'Meragukan',
         self::HASIL_PENYIMPANGAN => 'Penyimpangan',
     ];
 
@@ -71,7 +71,7 @@ class SkriningKpsp extends Model
     /**
      * Filter skrining per balita.
      *
-     * @param Builder<SkriningKpsp> $query
+     * @param  Builder<SkriningKpsp>  $query
      */
     public function scopeUntukBalita(Builder $query, int $balitaId): void
     {

@@ -48,8 +48,8 @@ class SkriningKpspController extends Controller
             ->get(['id', 'nama']);
 
         return view('kader.skrining_kpsp.index', [
-            'skrining'    => $skrining,
-            'balitaList'  => $balitaList,
+            'skrining' => $skrining,
+            'balitaList' => $balitaList,
             'balitaAktif' => $balitaId,
         ]);
     }
@@ -72,7 +72,7 @@ class SkriningKpspController extends Controller
             ->get(['id', 'nama']);
 
         return view('kader.skrining_kpsp.create', [
-            'balitaList'   => $balitaList,
+            'balitaList' => $balitaList,
             'kelompokUsia' => SkriningKpsp::KELOMPOK_USIA,
         ]);
     }
@@ -87,7 +87,7 @@ class SkriningKpspController extends Controller
         $skrining = SkriningKpsp::create([
             ...$validated,
             'kader_id' => $kader?->id ?? 1,
-            'hasil'    => SkriningKpsp::hitungHasil((int) $validated['jumlah_ya']),
+            'hasil' => SkriningKpsp::hitungHasil((int) $validated['jumlah_ya']),
         ]);
 
         $balita = Balita::find($skrining->balita_id);
@@ -105,8 +105,8 @@ class SkriningKpspController extends Controller
             ->get(['id', 'nama']);
 
         return view('kader.skrining_kpsp.edit', [
-            'skrining'     => $skriningKpsp->load('balita'),
-            'balitaList'   => $balitaList,
+            'skrining' => $skriningKpsp->load('balita'),
+            'balitaList' => $balitaList,
             'kelompokUsia' => SkriningKpsp::KELOMPOK_USIA,
         ]);
     }

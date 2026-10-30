@@ -22,13 +22,13 @@ class SkriningKpspFactory extends Factory
         $jumlahYa = fake()->numberBetween(0, 10);
 
         return [
-            'balita_id'           => Balita::factory(),
-            'kader_id'            => Kader::factory(),
-            'tanggal'             => fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d'),
+            'balita_id' => Balita::factory(),
+            'kader_id' => Kader::factory(),
+            'tanggal' => fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d'),
             'kelompok_usia_bulan' => fake()->randomElement(SkriningKpsp::KELOMPOK_USIA),
-            'jumlah_ya'           => $jumlahYa,
-            'hasil'               => SkriningKpsp::hitungHasil($jumlahYa),
-            'catatan'             => fake()->optional()->sentence(),
+            'jumlah_ya' => $jumlahYa,
+            'hasil' => SkriningKpsp::hitungHasil($jumlahYa),
+            'catatan' => fake()->optional()->sentence(),
         ];
     }
 
@@ -42,7 +42,7 @@ class SkriningKpspFactory extends Factory
 
             return [
                 'jumlah_ya' => $jumlahYa,
-                'hasil'     => SkriningKpsp::hitungHasil($jumlahYa),
+                'hasil' => SkriningKpsp::hitungHasil($jumlahYa),
             ];
         });
     }
@@ -57,7 +57,7 @@ class SkriningKpspFactory extends Factory
 
             return [
                 'jumlah_ya' => $jumlahYa,
-                'hasil'     => SkriningKpsp::hitungHasil($jumlahYa),
+                'hasil' => SkriningKpsp::hitungHasil($jumlahYa),
             ];
         });
     }
@@ -72,7 +72,7 @@ class SkriningKpspFactory extends Factory
 
             return [
                 'jumlah_ya' => $jumlahYa,
-                'hasil'     => SkriningKpsp::hitungHasil($jumlahYa),
+                'hasil' => SkriningKpsp::hitungHasil($jumlahYa),
             ];
         });
     }

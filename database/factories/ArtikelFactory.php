@@ -20,10 +20,10 @@ class ArtikelFactory extends Factory
     {
         return [
             'penulis_id' => User::factory(),
-            'judul'      => fake()->sentence(6),
-            'isi'        => fake()->paragraphs(3, true),
-            'kategori'   => fake()->randomElement(Artikel::KATEGORI_LIST),
-            'status'     => Artikel::STATUS_DRAFT,
+            'judul' => fake()->sentence(6),
+            'isi' => fake()->paragraphs(3, true),
+            'kategori' => fake()->randomElement(Artikel::KATEGORI_LIST),
+            'status' => Artikel::STATUS_DRAFT,
         ];
     }
 

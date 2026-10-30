@@ -27,11 +27,11 @@ class StoreSkriningKpspRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'balita_id'           => ['required', 'exists:balita,id'],
-            'tanggal'             => ['required', 'date', 'before_or_equal:today'],
+            'balita_id' => ['required', 'exists:balita,id'],
+            'tanggal' => ['required', 'date', 'before_or_equal:today'],
             'kelompok_usia_bulan' => ['required', Rule::in(SkriningKpsp::KELOMPOK_USIA)],
-            'jumlah_ya'           => ['required', 'integer', 'min:0', 'max:10'],
-            'catatan'             => ['nullable', 'string', 'max:255'],
+            'jumlah_ya' => ['required', 'integer', 'min:0', 'max:10'],
+            'catatan' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -41,16 +41,16 @@ class StoreSkriningKpspRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'balita_id.required'           => 'Balita wajib dipilih.',
-            'balita_id.exists'             => 'Balita yang dipilih tidak ditemukan.',
-            'tanggal.required'             => 'Tanggal skrining wajib diisi.',
-            'tanggal.before_or_equal'      => 'Tanggal skrining tidak boleh di masa depan.',
+            'balita_id.required' => 'Balita wajib dipilih.',
+            'balita_id.exists' => 'Balita yang dipilih tidak ditemukan.',
+            'tanggal.required' => 'Tanggal skrining wajib diisi.',
+            'tanggal.before_or_equal' => 'Tanggal skrining tidak boleh di masa depan.',
             'kelompok_usia_bulan.required' => 'Kelompok usia KPSP wajib dipilih.',
-            'kelompok_usia_bulan.in'       => 'Kelompok usia KPSP yang dipilih tidak valid.',
-            'jumlah_ya.required'           => 'Jumlah jawaban "ya" wajib diisi.',
-            'jumlah_ya.integer'            => 'Jumlah jawaban "ya" harus berupa angka.',
-            'jumlah_ya.min'                => 'Jumlah jawaban "ya" minimal 0.',
-            'jumlah_ya.max'                => 'Jumlah jawaban "ya" maksimal 10.',
+            'kelompok_usia_bulan.in' => 'Kelompok usia KPSP yang dipilih tidak valid.',
+            'jumlah_ya.required' => 'Jumlah jawaban "ya" wajib diisi.',
+            'jumlah_ya.integer' => 'Jumlah jawaban "ya" harus berupa angka.',
+            'jumlah_ya.min' => 'Jumlah jawaban "ya" minimal 0.',
+            'jumlah_ya.max' => 'Jumlah jawaban "ya" maksimal 10.',
         ];
     }
 }

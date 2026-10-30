@@ -35,11 +35,11 @@ class Artikel extends Model
 
     /** @var array<string, string> */
     public const KATEGORI_LABEL = [
-        'gizi'       => 'Gizi',
-        'mpasi'      => 'MPASI',
+        'gizi' => 'Gizi',
+        'mpasi' => 'MPASI',
         'kebersihan' => 'Kebersihan',
         'pengasuhan' => 'Pengasuhan',
-        'imunisasi'  => 'Imunisasi',
+        'imunisasi' => 'Imunisasi',
     ];
 
     /**
@@ -67,7 +67,7 @@ class Artikel extends Model
     /**
      * Filter artikel berdasarkan kategori.
      *
-     * @param Builder<Artikel> $query
+     * @param  Builder<Artikel>  $query
      */
     public function scopeKategori(Builder $query, ?string $kategori): void
     {
@@ -79,7 +79,7 @@ class Artikel extends Model
     /**
      * Filter artikel yang sudah terbit (untuk orang tua).
      *
-     * @param Builder<Artikel> $query
+     * @param  Builder<Artikel>  $query
      */
     public function scopeTerbit(Builder $query): void
     {
