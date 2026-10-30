@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 // PBI-07 Kelola Standar Antropometri (PSKC-7) - acuan Permenkes No. 2 Tahun 2020
