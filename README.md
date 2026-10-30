@@ -4,7 +4,7 @@ Panduan ini berlaku untuk seluruh anggota Kelompok C (PPL-SI4807). Tujuannya aga
 
 Format yang dipakai mengikuti [Conventional Commits](https://www.conventionalcommits.org/), ditambah key issue Jira (`PSKC-xx`).
 
-Isi panduan: commit message dan branch (bagian 1–9), pull request dan review (bagian 10), Jira (bagian 11), serta report di Slack (bagian 12). Untuk instalasi proyek dan database, lihat [SETUP.md](SETUP.md).
+Isi panduan: commit message dan branch (bagian 1–9), pull request dan review (bagian 10), Jira (bagian 11), serta report di Slack (bagian 12). Untuk instalasi proyek dan database, lihat [SETUP.md](SETUP.md); panduan lengkap Docker ada di [docker/README.md](docker/README.md).
 
 ---
 
@@ -57,41 +57,43 @@ feat(pemeriksaan): PSKC-8 tambah perhitungan z-score BB/U
 
 Gunakan scope sesuai modul yang diubah. Satu commit sebaiknya hanya menyentuh satu scope.
 
-| Scope | Issue Jira | PIC |
-|---|---|---|
-| `posyandu` | PSKC-1 | Ferrer |
-| `kader` | PSKC-2 | Ferrer |
-| `inventaris` | PSKC-3 | Ferrer |
-| `orangtua` | PSKC-4 | Wildan |
-| `balita` | PSKC-5 | Wildan |
-| `kelahiran` | PSKC-6 | Wildan |
-| `antropometri` | PSKC-7 | Abdurrahman |
-| `pemeriksaan` | PSKC-8 | Abdurrahman |
-| `rujukan` | PSKC-9 | Abdurrahman |
-| `vaksin` | PSKC-10 | Zaidan |
-| `imunisasi` | PSKC-11 | Zaidan |
-| `suplementasi` | PSKC-12 | Zaidan |
-| `jadwal` | PSKC-13 | Firman |
-| `rsvp` | PSKC-14 | Firman |
-| `kehadiran` | PSKC-15 | Firman |
-| `skdn` | PSKC-16 | Radja |
-| `kunjungan` | PSKC-17 | Radja |
-| `konsultasi` | PSKC-18 | Radja |
-| `artikel` | PSKC-19 | Fadil |
-| `kpsp` | PSKC-20 | Fadil |
-| `phbs` | PSKC-21 | Fadil |
+Pembagian PBI, PIC, dan sprint mengikuti Proposal V03.
+
+| Scope | Issue Jira | PBI | PIC | Sprint |
+|---|---|---|---|---|
+| `posyandu` | PSKC-1 | PBI-01 Kelola Data Posyandu | Ferrer | 1 |
+| `kader` | PSKC-2 | PBI-02 Kelola Akun Kader | Ferrer | 1 |
+| `inventaris` | PSKC-3 | PBI-03 Kelola Inventaris Alat | Ferrer | 2 |
+| `orangtua` | PSKC-4 | PBI-04 Kelola dan Verifikasi Data Orang Tua/Wali | Wildan | 1 |
+| `balita` | PSKC-5 | PBI-05 Kelola Data Balita | Wildan | 1 |
+| `kelahiran` | PSKC-6 | PBI-06 Kelola Data Kelahiran | Wildan | 2 |
+| `antropometri` | PSKC-7 | PBI-07 Kelola Standar Antropometri | Abdurrahman | 1 |
+| `pemeriksaan` | PSKC-8 | PBI-08 Kelola Pemeriksaan Bulanan | Abdurrahman | 1 |
+| `rujukan` | PSKC-9 | PBI-09 Kelola Rujukan Balita | Abdurrahman | 2 |
+| `vaksin` | PSKC-10 | PBI-10 Kelola Jenis Vaksin | Zaidan | 1 |
+| `imunisasi` | PSKC-11 | PBI-11 Kelola Catatan Imunisasi | Zaidan | 1 |
+| `suplementasi` | PSKC-12 | PBI-12 Kelola Vitamin A dan Obat Cacing | Zaidan | 2 |
+| `jadwal` | PSKC-13 | PBI-13 Kelola Jadwal Kegiatan | Firman | 1 |
+| `rsvp` | PSKC-14 | PBI-14 Kelola RSVP Kehadiran | Firman | 1 |
+| `kehadiran` | PSKC-15 | PBI-15 Kelola Daftar Hadir | Firman | 2 |
+| `skdn` | PSKC-16 | PBI-16 Kelola Laporan SKDN | Radja | 1 |
+| `kunjungan` | PSKC-17 | PBI-17 Kelola Kunjungan Rumah | Radja | 1 |
+| `konsultasi` | PSKC-18 | PBI-18 Kelola Konsultasi | Radja | 2 |
+| `artikel` | PSKC-19 | PBI-19 Kelola Artikel Edukasi | Fadil | 1 |
+| `kpsp` | PSKC-20 | PBI-20 Kelola Skrining Perkembangan Anak (KPSP) | Fadil | 1 |
+| `phbs` | PSKC-21 | PBI-21 Kelola Pendataan PHBS Rumah Tangga | Fadil | 2 |
 
 Scope untuk fitur non-PBI dan pekerjaan bersama:
 
-| Scope | Dipakai untuk |
-|---|---|
-| `auth` | Register, login, logout, middleware role |
-| `notifikasi` | Notifikasi dalam aplikasi dan scheduler |
-| `dashboard` | Dashboard admin dan kader |
-| `layout` | Layout Blade, navigasi, komponen bersama |
-| `seeder` | Seeder dan factory data contoh |
-| `dusk` | Konfigurasi Laravel Dusk |
-| `config` | File konfigurasi, `.env.example`, deployment |
+| Scope | Dipakai untuk | PIC |
+|---|---|---|
+| `auth` | Register akun orang tua (menunggu verifikasi kader), login, logout, middleware role (FR-08) | Radja |
+| `notifikasi` | Notifikasi dalam aplikasi dan scheduler (FR-09) | Zaidan |
+| `dashboard` | Dashboard admin dan kader (FR-10) | Ferrer |
+| `layout` | Layout Blade, navigasi, komponen bersama | Ferrer |
+| `seeder` | Seeder dan factory data contoh | PIC modul terkait |
+| `dusk` | Konfigurasi Laravel Dusk | Firman |
+| `config` | File konfigurasi, Docker, `.env.example`, deployment | Ferrer (PM) |
 
 ---
 
@@ -158,22 +160,32 @@ git config user.email "email-akun-jira@contoh.com"
 
 ## 7. Penamaan branch
 
+Setiap anggota bekerja di **satu branch pribadi** dengan format:
+
 ```
-<jenis>/PSKC-<nomor>-<deskripsi-singkat>
+<NamaPendek>_Branch
 ```
 
-| Jenis | Contoh |
-|---|---|
-| `feature` | `feature/PSKC-8-pemeriksaan-bulanan` |
-| `fix` | `fix/PSKC-14-batas-ubah-rsvp` |
-| `test` | `test/PSKC-11-dusk-imunisasi` |
-| `chore` | `chore/seeder-data-master` |
+Contoh: `Ferrer_Branch`.
 
 Aturan branch:
 
-- `main` hanya berisi kode yang sudah lolos review dan uji Dusk.
-- Satu branch untuk satu PBI; jangan mengerjakan dua PBI di branch yang sama.
-- Gabungkan ke `main` melalui **pull request** yang direview minimal satu anggota lain.
+- `NamaPendek` adalah nama panggilan anggota, diawali huruf kapital, tanpa spasi. Nama yang sudah dipakai tidak diganti lagi.
+- Buat branch pribadi dari `main`, lalu publish ke GitHub:
+  ```bash
+  git checkout main
+  git pull origin main
+  git checkout -b Ferrer_Branch
+  git push -u origin Ferrer_Branch
+  ```
+- Hanya pemilik yang boleh push ke branch pribadinya. Jangan push ke branch milik anggota lain.
+- `main` hanya berisi kode yang sudah lolos review dan uji Dusk. Perubahan masuk ke `main` hanya melalui **pull request** dari branch pribadi yang direview minimal satu anggota lain.
+- Kerjakan satu PBI sampai selesai lalu buat PR sebelum memulai PBI berikutnya, agar satu PR berisi satu PBI.
+- Sebelum mulai bekerja dan setiap kali ada PR lain yang di-merge, samakan branch pribadi dengan `main`:
+  ```bash
+  git checkout Ferrer_Branch
+  git pull origin main
+  ```
 
 Judul pull request mengikuti format commit:
 
@@ -189,7 +201,7 @@ feat(pemeriksaan): PSKC-8 kelola pemeriksaan bulanan
 - [ ] Format `type(scope): PSKC-xx subjek` sudah benar.
 - [ ] Tidak ada file sensitif (`.env`, kredensial) atau file sementara.
 - [ ] Kode sudah dijalankan secara lokal tanpa error.
-- [ ] Uji Laravel Dusk terkait sudah dijalankan dan lulus (`php artisan dusk`).
+- [ ] Uji Laravel Dusk terkait sudah dijalankan dan lulus.
 - [ ] Sudah `git pull` dari `main` dan konflik sudah diselesaikan.
 - [ ] Tidak mengedit migration yang sudah ada di `main`; perubahan tabel dibuat dengan migration baru (lihat [SETUP.md](SETUP.md) bagian C).
 
@@ -246,7 +258,7 @@ Apa yang dikerjakan dan mengapa.
 
 ## Perubahan database
 - [ ] Tidak ada
-- [ ] Migration baru: <nama file> → anggota lain perlu `php artisan migrate:fresh --seed`
+- [ ] Migration baru: <nama file> → anggota lain perlu `docker compose exec app php artisan migrate:fresh --seed`
 - [ ] Seeder baru: <nama seeder>
 
 ## Cara testing
@@ -261,9 +273,9 @@ Apa yang dikerjakan dan mengapa.
 
 1. Minimal **1 approval** dari anggota lain (bukan pembuat PR).
 2. Reviewer menanggapi maksimal **1×24 jam** setelah diminta.
-3. Merge dilakukan oleh **pembuat PR** setelah di-approve, menggunakan **Squash and Merge**.
-4. Hapus branch setelah di-merge.
-5. Jika PR berisi migration atau seeder baru, umumkan di Slack (bagian 12) agar anggota lain menjalankan `php artisan migrate:fresh --seed` setelah `git pull`.
+3. Merge dilakukan oleh **pembuat PR** setelah di-approve, menggunakan **Create a merge commit** (bukan squash), agar branch pribadi tetap dapat dipakai untuk PBI berikutnya tanpa konflik riwayat.
+4. **Jangan hapus** branch pribadi setelah di-merge; samakan kembali dengan `main` (bagian 7).
+5. Jika PR berisi migration atau seeder baru, umumkan di Slack (bagian 12) agar anggota lain menjalankan `docker compose exec app php artisan migrate:fresh --seed` setelah `git pull origin main`.
 6. Perubahan tabel master (`posyandu`, `kader`, `orang_tua`, `balita`) harus disepakati tim sebelum dikerjakan.
 
 ---
@@ -276,25 +288,48 @@ Apa yang dikerjakan dan mengapa.
 
 | Jenis | Dipakai untuk |
 |---|---|
-| **Epic** | Kelompok modul, misalnya "Pertumbuhan dan Rujukan" |
+| **Epic** | Kebutuhan fungsional FR-01 s.d. FR-07 di proposal (lihat tabel Epic di bawah) |
 | **Story** | PBI (PSKC-1 s.d. PSKC-21) |
-| **Task** | Pekerjaan non-PBI: autentikasi, layout, notifikasi, setup Dusk |
+| **Task** | Pekerjaan non-PBI: autentikasi (FR-08), notifikasi (FR-09), dashboard (FR-10), layout, setup Dusk |
 | **Sub-task** | Pecahan Story/Task: migration, controller, view, uji Dusk |
 | **Bug** | Kesalahan yang ditemukan |
+
+### Epic
+
+Setiap Epic mewakili satu kebutuhan fungsional (FR) di proposal. Key dan nama di bawah sama dengan yang ada di Jira:
+
+| Key Epic | Epic | Story di dalamnya | PIC |
+|---|---|---|---|
+| PSKC-22 | FR-01 Manajemen Posyandu, Kader, dan Inventaris | PSKC-1, PSKC-2, PSKC-3 | Ferrer |
+| PSKC-23 | FR-02 Data Orang Tua, Balita, dan Kelahiran | PSKC-4, PSKC-5, PSKC-6 | Wildan |
+| PSKC-24 | FR-03 Pemantauan Pertumbuhan dan Rujukan | PSKC-7, PSKC-8, PSKC-9 | Abdurrahman |
+| PSKC-25 | FR-04 Imunisasi dan Suplementasi | PSKC-10, PSKC-11, PSKC-12 | Zaidan |
+| PSKC-26 | FR-05 Jadwal Kegiatan dan Kehadiran | PSKC-13, PSKC-14, PSKC-15 | Firman |
+| PSKC-27 | FR-06 Pelaporan, Kunjungan Rumah, dan Konsultasi | PSKC-16, PSKC-17, PSKC-18 | Radja |
+| PSKC-28 | FR-07 Edukasi, Perkembangan Anak, dan PHBS | PSKC-19, PSKC-20, PSKC-21 | Fadil |
+
+Pekerjaan non-PBI dicatat sebagai **Task** tanpa Epic, misalnya **PSKC-29** (persiapan: setup Docker, Laravel Boost, dan dokumentasi tim). Key Jira yang dipakai di commit adalah key Story atau Task, bukan key Epic.
 
 ### Penulisan issue
 
 - **Judul Story** memakai format user story: `Sebagai <admin/kader/orang tua>, saya ingin <tujuan> agar <manfaat>`.
 - **Judul Task/Bug** singkat dan diawali kata kerja, misalnya `Pasang autentikasi dan middleware role`.
-- **Deskripsi** wajib berisi penjelasan singkat dan **Acceptance Criteria**. Untuk Bug, tambahkan langkah reproduksi, hasil yang diharapkan, hasil aktual, akun yang dipakai, dan screenshot.
+- **Deskripsi** wajib berisi penjelasan singkat dan **Acceptance Criteria**. Untuk Story, salin user story dan kriteria penerimaan (C/R/U/D) dari tabel PBI di proposal. Untuk Bug, tambahkan langkah reproduksi, hasil yang diharapkan, hasil aktual, akun yang dipakai, dan screenshot.
 
-Contoh Acceptance Criteria (PSKC-8):
+Contoh Story PSKC-8 sesuai proposal:
 
 ```
-- Kader dapat mengisi berat, tinggi, dan lingkar kepala balita
-- Z-score BB/U, TB/U, BB/TB dihitung otomatis dari standar antropometri
-- Balita dengan TB/U < -2 SD ditandai berisiko stunting
-- Koreksi data wajib mengisi alasan koreksi
+Sebagai kader, saya ingin mengelola data pemeriksaan bulanan agar
+pertumbuhan dan status gizi balita terpantau.
+
+Acceptance Criteria:
+(C) Input berat, tinggi, dan lingkar kepala; umur dihitung otomatis; status gizi
+    BB/U, TB/U, dan BB/TB dihitung dari tabel PBI-07; TB/U di bawah -2 SD
+    ditandai berisiko stunting.
+(R) Riwayat per balita beserta grafik berat dan tinggi; orang tua melihat milik
+    anaknya dengan catatan bukan diagnosis medis.
+(U) Koreksi dengan alasan; status gizi dihitung ulang.
+(D) Hapus dengan konfirmasi dan alasan.
 ```
 
 ### Field wajib
@@ -316,9 +351,9 @@ TO DO  →  IN PROGRESS  →  IN REVIEW  →  DONE
 | Status | Kapan dipindahkan |
 |---|---|
 | To Do | Sudah masuk sprint, belum dikerjakan |
-| In Progress | Saat mulai dikerjakan (bersamaan dengan membuat branch) |
+| In Progress | Saat mulai dikerjakan di branch pribadi |
 | In Review | Saat PR dibuat dan menunggu review |
-| Done | PR sudah di-merge ke `main` **dan** Acceptance Criteria terpenuhi |
+| Done | PR sudah di-merge ke `main`, Acceptance Criteria terpenuhi, **dan** ada minimal satu skenario uji Laravel Dusk yang lulus (NFR-08) |
 
 - Update status secara **real-time**, jangan menumpuk di akhir sprint.
 - Maksimal **2 issue** berstatus In Progress per orang.
@@ -326,6 +361,14 @@ TO DO  →  IN PROGRESS  →  IN REVIEW  →  DONE
 - Jangan memindahkan issue milik orang lain tanpa konfirmasi.
 
 ### Sprint
+
+Jadwal sprint mengikuti proposal:
+
+| Sprint | Periode | Fokus | Isi |
+|---|---|---|---|
+| Persiapan | Sebelum minggu 7 | ERD final, setup repository dan Laravel, layout, seeder data master, setup Laravel Dusk | Autentikasi dan hak akses (non-PBI) |
+| Sprint 1 | Minggu 7 s.d. 10 | Data master dan transaksi dasar | PBI-01, 02, 04, 05, 07, 08, 10, 11, 13, 14, 16, 17, 19, 20 (14 PBI) |
+| Sprint 2 | Minggu 11 s.d. 15 | Tindak lanjut layanan, integrasi, dan demo | PBI-03, 06, 09, 12, 15, 18, 21 (7 PBI); dashboard dan notifikasi (non-PBI) |
 
 - **Sprint Planning**: pilih issue dari backlog dan beri story point.
 - **Sprint Review**: demo hasil ke dosen.
@@ -389,7 +432,7 @@ Di `#dev`, setiap kali migration atau seeder baru masuk ke `main`:
 🗄️ Perubahan Database
 PR    : fix(rujukan): PSKC-9 tambah kolom catatan
 Tabel : rujukan
-Aksi  : setelah git pull, jalankan php artisan migrate:fresh --seed
+Aksi  : setelah git pull origin main, jalankan docker compose exec app php artisan migrate:fresh --seed
 ```
 
 ### Laporan bug
