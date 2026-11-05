@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Database\Factories\PosyanduFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,12 +12,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * Posyandu binaan puskesmas (PBI-01, PSKC-1).
  */
-#[Table(name: 'posyandu')]
 #[Fillable(['nama', 'alamat', 'wilayah', 'status'])]
 class Posyandu extends Model
 {
     /** @use HasFactory<PosyanduFactory> */
     use HasFactory;
+
+    protected $table = 'posyandu';
 
     public const STATUS_AKTIF = 'aktif';
 
