@@ -1,3 +1,8 @@
+@php
+    $pengguna = auth()->user();
+    $menu = \App\Support\Navigasi::untuk($pengguna);
+    $labelRole = \App\Support\Navigasi::labelRole($pengguna);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -11,34 +16,58 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
     <header class="border-b border-emerald-700 bg-emerald-600 text-white">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <a href="{{ url('/') }}" class="text-lg font-semibold">{{ config('app.name', 'PosyanduKu') }}</a>
+        <div class="mx-auto max-w-5xl px-4 py-3">
+            <div class="flex items-center justify-between gap-2">
+                <a href="{{ Route::has('dashboard') && $pengguna?->role !== \App\Support\Navigasi::ROLE_ORANG_TUA ? route('dashboard') : url('/') }}"
+                   class="text-lg font-semibold">{{ config('app.name', 'PosyanduKu') }}</a>
 
-            {{-- Navigasi admin. Navigasi per role ditambahkan setelah autentikasi (FR-08) tersedia. --}}
-            <nav class="flex flex-wrap gap-1 text-sm">
-                <a href="{{ route('admin.posyandu.index') }}"
-                   @class([
-                       'rounded px-3 py-1.5',
-                       'bg-emerald-800' => request()->routeIs('admin.posyandu.*'),
-                       'hover:bg-emerald-700' => ! request()->routeIs('admin.posyandu.*'),
-                   ])>
-                    Posyandu
-                </a>
-            </nav>
+                <div class="flex items-center gap-2 text-sm">
+                    @if ($pengguna)
+                        <span class="hidden sm:inline">{{ $pengguna->name }}</span>
+                        @if ($labelRole)
+                            <span class="rounded-full bg-emerald-800 px-2 py-0.5 text-xs">{{ $labelRole }}</span>
+                        @endif
+                        @if (Route::has('logout'))
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="rounded px-3 py-1.5 hover:bg-emerald-700">Keluar</button>
+                            </form>
+                        @endif
+                    @elseif (Route::has('login'))
+                        <a href="{{ route('login') }}" class="rounded px-3 py-1.5 hover:bg-emerald-700">Masuk</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="rounded bg-white px-3 py-1.5 font-medium text-emerald-700 hover:bg-emerald-50">Daftar</a>
+                        @endif
+                    @endif
+                </div>
+            </div>
+
+            @if ($menu !== [])
+                {{-- Navigasi per role (PSKC-32). Menu diatur di App\Support\Navigasi. --}}
+                <nav aria-label="Menu utama" class="mt-3 flex gap-1 overflow-x-auto pb-1 text-sm">
+                    @foreach ($menu as $item)
+                        <a href="{{ $item['url'] }}"
+                           @if (request()->routeIs($item['aktif'])) aria-current="page" @endif
+                           @class([
+                               'shrink-0 rounded px-3 py-1.5',
+                               'bg-emerald-800' => request()->routeIs($item['aktif']),
+                               'hover:bg-emerald-700' => ! request()->routeIs($item['aktif']),
+                           ])>
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
         </div>
     </header>
 
     <main class="mx-auto max-w-5xl px-4 py-6">
         @if (session('sukses'))
-            <div class="mb-4 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
-                {{ session('sukses') }}
-            </div>
+            <x-alert jenis="sukses">{{ session('sukses') }}</x-alert>
         @endif
 
         @if (session('gagal'))
-            <div class="mb-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
-                {{ session('gagal') }}
-            </div>
+            <x-alert jenis="gagal">{{ session('gagal') }}</x-alert>
         @endif
 
         @yield('content')
