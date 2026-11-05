@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PosyanduController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Dashboard admin dan kader (FR-10, PSKC-35).
+// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
+Route::get('dashboard', DashboardController::class)->name('dashboard');
 
 // Area admin (bidan/puskesmas).
 // TODO: tambahkan middleware auth + role admin setelah autentikasi (FR-08) selesai.
