@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,9 @@ Route::get('/', function () {
 // Dashboard admin dan kader (FR-10, PSKC-35).
 // TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
 Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+// Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
+Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
 // Area admin (bidan/puskesmas).
 // TODO: tambahkan middleware auth + role admin setelah autentikasi (FR-08) selesai.
