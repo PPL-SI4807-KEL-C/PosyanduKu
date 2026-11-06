@@ -23,6 +23,7 @@ Panduan ini menjelaskan cara memakai Docker untuk menjalankan PosyanduKu: isi se
 | `app` | `posyanduku-app` (dibangun dari `docker/php/Dockerfile`) | Menjalankan Laravel, Artisan, dan Composer | `8000` |
 | `db` | `mysql:8.0` | Database `posyanduku` | `3307` |
 | `phpmyadmin` | `phpmyadmin:5` | Melihat dan mengelola isi database lewat browser | `8080` |
+| `selenium` | `selenium/standalone-chrome:latest` | Menjalankan headless Chrome untuk pengujian Laravel Dusk | `4444` |
 
 Folder proyek di laptop di-*mount* ke `/var/www/html` di container `app`, sehingga setiap perubahan kode langsung terbaca tanpa build ulang.
 
@@ -60,6 +61,7 @@ Variabel opsional untuk mengganti port di laptop jika bentrok dengan aplikasi la
 | `APP_PORT` | `8000` | Aplikasi Laravel |
 | `FORWARD_DB_PORT` | `3307` | MySQL |
 | `FORWARD_PMA_PORT` | `8080` | phpMyAdmin |
+| `FORWARD_SELENIUM_PORT` | `4444` | Selenium / Headless Chrome |
 
 Setelah mengubah `.env`, jalankan `docker compose up -d` agar port baru dipakai, lalu `docker compose exec app php artisan config:clear`.
 
