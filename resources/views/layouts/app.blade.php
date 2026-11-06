@@ -14,7 +14,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
     <header class="border-b border-emerald-700 bg-emerald-600 text-white">
         <div class="mx-auto max-w-5xl px-4 py-3">
             <div class="flex items-center justify-between gap-2">
@@ -47,11 +47,13 @@
                 <nav aria-label="Menu utama" class="mt-3 flex gap-1 overflow-x-auto pb-1 text-sm">
                     @foreach ($menu as $item)
                         <a href="{{ $item['url'] }}"
-                           @if (request()->routeIs($item['aktif'])) aria-current="page" @endif
+                           @if ($item['aktif']) aria-current="page" @endif
+                           @unless ($item['tersedia']) title="Fitur sedang dikembangkan" @endunless
                            @class([
                                'shrink-0 rounded px-3 py-1.5',
-                               'bg-emerald-800' => request()->routeIs($item['aktif']),
-                               'hover:bg-emerald-700' => ! request()->routeIs($item['aktif']),
+                               'bg-emerald-800' => $item['aktif'],
+                               'hover:bg-emerald-700' => ! $item['aktif'],
+                               'text-emerald-100' => ! $item['tersedia'] && ! $item['aktif'],
                            ])>
                             {{ $item['label'] }}
                         </a>
@@ -61,7 +63,7 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-6">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         @if (session('sukses'))
             <x-alert jenis="sukses">{{ session('sukses') }}</x-alert>
         @endif
@@ -72,5 +74,12 @@
 
         @yield('content')
     </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-5xl flex-wrap justify-between gap-2 px-4 py-4 text-xs text-slate-500">
+            <p>&copy; {{ now()->year }} {{ config('app.name', 'PosyanduKu') }} · Pemantauan gizi dan imunisasi balita</p>
+            <p>Kelompok C PPL-SI4807</p>
+        </div>
+    </footer>
 </body>
 </html>
