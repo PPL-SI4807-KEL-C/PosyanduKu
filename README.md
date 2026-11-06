@@ -4,7 +4,7 @@ Panduan ini berlaku untuk seluruh anggota Kelompok C (PPL-SI4807). Tujuannya aga
 
 Format yang dipakai mengikuti [Conventional Commits](https://www.conventionalcommits.org/), ditambah key issue Jira (`PSKC-xx`).
 
-Isi panduan: commit message dan branch (bagian 1–9), pull request dan review (bagian 10), Jira (bagian 11), serta report di Slack (bagian 12). Untuk instalasi proyek dan database, lihat [SETUP.md](SETUP.md); panduan lengkap Docker ada di [docker/README.md](docker/README.md).
+Isi panduan: commit message dan branch (bagian 1–9), pull request dan review (bagian 10), Jira (bagian 11), report di Slack (bagian 12), serta layout dan komponen tampilan (bagian 13). Untuk instalasi proyek dan database, lihat [SETUP.md](SETUP.md); panduan lengkap Docker ada di [docker/README.md](docker/README.md).
 
 ---
 
@@ -471,6 +471,83 @@ Rencana        : ...
 4. Pertanyaan teknis disertai key Jira, pesan error, dan screenshot.
 5. Jangan membagikan password, token, atau isi `.env` di Slack.
 6. Keputusan penting di Slack wajib dicatat di Jira (komentar issue).
+
+---
+
+## 13. Layout dan komponen tampilan
+
+Semua halaman memakai layout dan komponen bersama (PSKC-32). Jangan membuat layout sendiri.
+
+### Memakai layout
+
+```blade
+@extends('layouts.app')
+
+@section('title', 'Data Pemeriksaan')
+
+@section('content')
+    <h1 class="mb-4 text-xl font-semibold">Data Pemeriksaan</h1>
+    ...
+@endsection
+```
+
+Layout sudah menampilkan header, menu sesuai role, footer, serta pesan sukses dan gagal. Dari controller, cukup kirim pesan lewat session:
+
+```php
+return redirect()->route('kader.pemeriksaan.index')->with('sukses', 'Pemeriksaan berhasil disimpan.');
+return back()->with('gagal', 'Data tidak dapat dihapus.');
+```
+
+### Menambahkan menu fitur
+
+Menu setiap PBI sudah terdaftar di `app/Support/Navigasi.php` (konstanta `MENU`), lengkap dengan nama route yang disarankan. Selama route itu belum ada, menu membuka halaman "Fitur sedang dikembangkan".
+
+1. Beri nama route fitur Anda **sama** dengan kolom `route` di `MENU`, misalnya `kader.pemeriksaan.index`. Menu otomatis mengarah ke halaman Anda.
+2. Jika memakai nama route lain, ubah kolom `route` dan `aktif` milik fitur Anda di `MENU` dalam pull request yang sama.
+3. Kolom `aktif` adalah pola nama route yang membuat menu ditandai aktif, misalnya `kader.pemeriksaan.*`.
+
+### Komponen
+
+| Komponen | Kegunaan | Contoh |
+|---|---|---|
+| `<x-tombol>` | Tombol atau tautan bergaya tombol. `varian`: `primer`, `sekunder`, `bahaya`. `ukuran`: `normal`, `kecil` | `<x-tombol :href="route('kader.balita.create')">Tambah</x-tombol>` |
+| `<x-input>` | Input berlabel; nilai `old()` dan pesan galat validasi otomatis | `<x-input name="nama" label="Nama balita" :value="$balita?->nama" required />` |
+| `<x-tabel>` | Tabel dengan pesan data kosong dan pagination otomatis | lihat contoh di bawah |
+| `<x-hapus>` | Tombol hapus dengan dialog konfirmasi, form `DELETE`, dan CSRF | `<x-hapus :action="route('kader.balita.destroy', $item)" :nama="$item->nama" />` |
+| `<x-alert>` | Kotak pesan. `jenis`: `sukses`, `gagal`, `info` | `<x-alert jenis="info">Data belum diverifikasi.</x-alert>` |
+| `<x-kartu>` | Kotak konten berjudul | `<x-kartu judul="Riwayat">...</x-kartu>` |
+| `<x-catatan-medis>` | Catatan wajib "bukan diagnosis medis" untuk hasil status gizi dan skrining | `<x-catatan-medis />` |
+
+Contoh `<x-tabel>` dengan `<x-hapus>` (lengkapnya di `resources/views/admin/posyandu/index.blade.php`):
+
+```blade
+<x-tabel :data="$balita" :kolom="['Nama', 'Tanggal lahir', ['label' => 'Orang tua', 'kelas' => 'hidden md:table-cell'], '']"
+         kosong="Belum ada data balita.">
+    @foreach ($balita as $item)
+        <tr>
+            <td class="px-4 py-2">{{ $item->nama }}</td>
+            <td class="px-4 py-2">{{ $item->tgl_lahir }}</td>
+            <td class="hidden px-4 py-2 md:table-cell">{{ $item->orangTua->user->name }}</td>
+            <td class="px-4 py-2">
+                <div class="flex justify-end gap-2">
+                    <x-tombol :href="route('kader.balita.edit', $item)" varian="sekunder" ukuran="kecil">Ubah</x-tombol>
+                    <x-hapus :action="route('kader.balita.destroy', $item)" :nama="$item->nama" />
+                </div>
+            </td>
+        </tr>
+    @endforeach
+</x-tabel>
+```
+
+- `:data` boleh berupa paginator (`->paginate(10)`) atau koleksi biasa. Pagination hanya tampil jika data berupa paginator.
+- Judul kolom kosong (`''`) dipakai untuk kolom aksi.
+- Jika penghapusan butuh isian tambahan, misalnya alasan hapus wajib di PBI-08, taruh inputnya di dalam `<x-hapus>`:
+
+  ```blade
+  <x-hapus :action="route('kader.pemeriksaan.destroy', $item)" :nama="'pemeriksaan '.$item->tanggal">
+      <x-input name="alasan_hapus" label="Alasan hapus" required />
+  </x-hapus>
+  ```
 
 ---
 
