@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -75,5 +76,13 @@ class Posyandu extends Model
         if (filled($nama)) {
             $query->where('nama', 'like', '%'.$nama.'%');
         }
+    }
+
+    /**
+     * @return HasMany<JadwalPosyandu, $this>
+     */
+    public function jadwalPosyandu(): HasMany
+    {
+        return $this->hasMany(JadwalPosyandu::class, 'posyandu_id');
     }
 }

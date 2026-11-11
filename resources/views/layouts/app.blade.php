@@ -12,7 +12,11 @@
 
     <title>@hasSection('title')@yield('title') - @endif{{ config('app.name', 'PosyanduKu') }}</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endif
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
     <header class="border-b border-emerald-700 bg-emerald-600 text-white">
