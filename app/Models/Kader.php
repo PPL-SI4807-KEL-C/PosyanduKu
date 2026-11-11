@@ -28,4 +28,10 @@ class Kader extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** @return BelongsTo<Posyandu, $this> */
+    public function posyandu(): BelongsTo
+    {
+        return $this->belongsTo(Posyandu::class);
+    }
 }

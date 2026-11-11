@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\Kader\ArtikelController;
+use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,12 +27,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // Area kader.
-// TODO: tambahkan middleware auth + role kader setelah autentikasi (FR-08) selesai.
-Route::prefix('kader')->name('kader.')->group(function () {
+Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function () {
+    // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
+    Route::resource('jadwal', JadwalPosyanduController::class);
+
     // PBI-19 Kelola Artikel Edukasi (PSKC-19)
     Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('artikel.publik');
     Route::resource('artikel', ArtikelController::class);
 
     // PBI-20 Kelola Skrining Perkembangan Anak / KPSP (PSKC-20)
     Route::resource('skrining-kpsp', SkriningKpspController::class)->parameters(['skrining-kpsp' => 'skriningKpsp']);
+});
+
+// Area orang tua.
+Route::prefix('orang-tua')->name('orang-tua.')->middleware('role:orang_tua')->group(function () {
+    // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
+    Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');
+    // Dukung juga route orang-tua.rsvp.index dari Navigasi agar menu Jadwal & RSVP langsung aktif
+    Route::get('rsvp', [JadwalPosyanduController::class, 'indexOrangTua'])->name('rsvp.index');
 });
