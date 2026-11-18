@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->hasOne(Kader::class);
     }
+
+    /**
+     * @return HasOne<OrangTua, $this>
+     */
+    public function orangTua(): HasOne
+    {
+        return $this->hasOne(OrangTua::class);
+    }
 }

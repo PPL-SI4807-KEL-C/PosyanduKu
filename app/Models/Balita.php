@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -17,6 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Balita extends Model
 {
     use SoftDeletes;
+
+    protected $table = 'balita';
 
     public const STATUS_AKTIF = 'aktif';
 
@@ -32,4 +36,43 @@ class Balita extends Model
         'status',
         'alasan_arsip',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tgl_lahir' => 'date',
+        ];
+    }
+
+    public function getTanggalLahirAttribute(): mixed
+    {
+        return $this->tgl_lahir;
+    }
+
+    /**
+     * @return BelongsTo<OrangTua, $this>
+     */
+    public function orangTua(): BelongsTo
+    {
+        return $this->belongsTo(OrangTua::class, 'orang_tua_id');
+    }
+
+    /**
+     * @return BelongsTo<Posyandu, $this>
+     */
+    public function posyandu(): BelongsTo
+    {
+        return $this->belongsTo(Posyandu::class, 'posyandu_id');
+    }
+
+    /**
+     * @return HasMany<Rsvp, $this>
+     */
+    public function rsvp(): HasMany
+    {
+        return $this->hasMany(Rsvp::class, 'balita_id');
+    }
 }

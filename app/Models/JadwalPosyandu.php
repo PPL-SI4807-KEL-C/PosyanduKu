@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Jadwal kegiatan posyandu (PBI-13, PSKC-13).
@@ -53,6 +54,16 @@ class JadwalPosyandu extends Model
         return $this->belongsTo(Posyandu::class, 'posyandu_id');
     }
 
+    /**
+     * Relasi ke konfirmasi kehadiran (RSVP) balita.
+     *
+     * @return HasMany<Rsvp, $this>
+     */
+    public function rsvp(): HasMany
+    {
+        return $this->hasMany(Rsvp::class, 'jadwal_id');
+    }
+
     public function isDijadwalkan(): bool
     {
         return $this->status === self::STATUS_DIJADWALKAN;
@@ -79,6 +90,14 @@ class JadwalPosyandu extends Model
     public function isBisaDiedit(): bool
     {
         return $this->isDijadwalkan() && ! $this->isSelesai();
+    }
+
+    /**
+     * Deskripsi kegiatan posyandu.
+     */
+    public function getDeskripsiKegiatanAttribute(): string
+    {
+        return (string) $this->kegiatan;
     }
 
     /**
