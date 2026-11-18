@@ -5,7 +5,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
+use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,6 +33,10 @@ Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
     Route::resource('jadwal', JadwalPosyanduController::class);
 
+    // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - Rekap RSVP oleh kader
+    Route::get('rsvp', [RekapRsvpController::class, 'index'])->name('rsvp.index');
+    Route::get('rsvp/{jadwal}', [RekapRsvpController::class, 'show'])->name('rsvp.show');
+
     // PBI-19 Kelola Artikel Edukasi (PSKC-19)
     Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('artikel.publik');
     Route::resource('artikel', ArtikelController::class);
@@ -43,6 +49,7 @@ Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function
 Route::prefix('orang-tua')->name('orang-tua.')->middleware('role:orang_tua')->group(function () {
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
     Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');
-    // Dukung juga route orang-tua.rsvp.index dari Navigasi agar menu Jadwal & RSVP langsung aktif
-    Route::get('rsvp', [JadwalPosyanduController::class, 'indexOrangTua'])->name('rsvp.index');
+
+    // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
+    Route::resource('rsvp', RsvpController::class)->except('show');
 });
