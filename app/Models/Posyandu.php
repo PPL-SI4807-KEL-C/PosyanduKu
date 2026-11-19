@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+<<<<<<< HEAD
 use Database\Factories\PosyanduFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,3 +87,19 @@ class Posyandu extends Model
         return $this->hasMany(JadwalPosyandu::class, 'posyandu_id');
     }
 }
+=======
+use Illuminate\Database\Eloquent\Model;
+
+class Posyandu extends Model
+{
+    protected $table = 'posyandu';
+
+    protected $fillable = [
+        'nama',
+        'alamat',
+        'wilayah',
+        'status',
+    ];
+}
+
+>>>>>>> Radja_Branch

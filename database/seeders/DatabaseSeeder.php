@@ -13,9 +13,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+<<<<<<< HEAD
             MasterDataSeeder::class,   // posyandu, akun, kader, orang tua, balita
             JenisVaksinSeeder::class,  // master vaksin untuk PBI-11
             ArtikelSeeder::class,      // artikel edukasi untuk PBI-19
+=======
+            MasterDataSeeder::class,       // posyandu, akun, kader, orang tua, balita
+            JenisVaksinSeeder::class,      // master vaksin untuk PBI-11
+            LaporanSkdnSeeder::class,      // data contoh laporan SKDN (PBI-16)
+            KunjunganRumahSeeder::class,   // data contoh kunjungan rumah (PBI-17)
+>>>>>>> Radja_Branch
         ]);
     }
 }

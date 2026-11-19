@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Attributes\Table;
+=======
+>>>>>>> Radja_Branch
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+<<<<<<< HEAD
 /**
  * Data balita yang terdaftar di posyandu (PBI-05, PSKC-5).
  *
@@ -16,17 +20,22 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * factory, scope, dan relasi sesuai kebutuhan fiturnya.
  */
 #[Table(name: 'balita')]
+=======
+>>>>>>> Radja_Branch
 class Balita extends Model
 {
     use SoftDeletes;
 
     protected $table = 'balita';
 
+<<<<<<< HEAD
     public const STATUS_AKTIF = 'aktif';
 
     public const STATUS_ARSIP = 'arsip';
 
     /** @var list<string> */
+=======
+>>>>>>> Radja_Branch
     protected $fillable = [
         'orang_tua_id',
         'posyandu_id',
@@ -37,9 +46,12 @@ class Balita extends Model
         'alasan_arsip',
     ];
 
+<<<<<<< HEAD
     /**
      * @return array<string, string>
      */
+=======
+>>>>>>> Radja_Branch
     protected function casts(): array
     {
         return [
@@ -47,6 +59,7 @@ class Balita extends Model
         ];
     }
 
+<<<<<<< HEAD
     public function getTanggalLahirAttribute(): mixed
     {
         return $this->tgl_lahir;
@@ -76,3 +89,21 @@ class Balita extends Model
         return $this->hasMany(Rsvp::class, 'balita_id');
     }
 }
+=======
+    public function orangTua(): BelongsTo
+    {
+        return $this->belongsTo(OrangTua::class);
+    }
+
+    public function posyandu(): BelongsTo
+    {
+        return $this->belongsTo(Posyandu::class);
+    }
+
+    public function kunjunganRumah(): HasMany
+    {
+        return $this->hasMany(KunjunganRumah::class);
+    }
+}
+
+>>>>>>> Radja_Branch
