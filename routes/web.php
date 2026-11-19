@@ -1,15 +1,38 @@
 <?php
 
+use App\Http\Controllers\Admin\KaderController;
+use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\StandarAntropometriController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FiturSegeraController;
+use App\Http\Controllers\Kader\ArtikelController;
+use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\PemeriksaanController;
+use App\Http\Controllers\Kader\RekapRsvpController;
+use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Area admin.
-Route::prefix('admin')->name('admin.')->group(function () {
+// Dashboard admin dan kader (FR-10, PSKC-35).
+// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
+Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+// Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
+Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
+
+// Area admin (bidan/puskesmas).
+// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
+Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+    // PBI-01 Kelola Data Posyandu (PSKC-1)
+    Route::resource('posyandu', PosyanduController::class)->except('show');
+
+    // PBI-02 Kelola Akun Kader (PSKC-2)
+    Route::resource('kader', KaderController::class)->except('show');
+
     // PBI-07 Kelola Standar Antropometri (PSKC-7)
     Route::get('antropometri/impor', [StandarAntropometriController::class, 'formImpor'])->name('antropometri.impor');
     Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
@@ -17,13 +40,33 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // Area kader.
-Route::prefix('kader')->name('kader.')->group(function () {
+Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function () {
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
+
+    // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
+    Route::resource('jadwal', JadwalPosyanduController::class);
+
+    // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - Rekap RSVP oleh kader
+    Route::get('rsvp', [RekapRsvpController::class, 'index'])->name('rsvp.index');
+    Route::get('rsvp/{jadwal}', [RekapRsvpController::class, 'show'])->name('rsvp.show');
+
+    // PBI-19 Kelola Artikel Edukasi (PSKC-19)
+    Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('artikel.publik');
+    Route::resource('artikel', ArtikelController::class);
+
+    // PBI-20 Kelola Skrining Perkembangan Anak / KPSP (PSKC-20)
+    Route::resource('skrining-kpsp', SkriningKpspController::class)->parameters(['skrining-kpsp' => 'skriningKpsp']);
 });
 
 // Area orang tua.
-Route::prefix('orang-tua')->name('orang-tua.')->group(function () {
+Route::prefix('orang-tua')->name('orang-tua.')->middleware('role:orang_tua')->group(function () {
     // PBI-08 Riwayat pertumbuhan dan grafik anak
     Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');
+
+    // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
+    Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');
+
+    // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
+    Route::resource('rsvp', RsvpController::class)->except('show');
 });
