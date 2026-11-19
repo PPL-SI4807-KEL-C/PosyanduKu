@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\Admin\KaderController;
 use App\Http\Controllers\Admin\PosyanduController;
