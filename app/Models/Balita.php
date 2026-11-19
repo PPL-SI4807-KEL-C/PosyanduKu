@@ -83,4 +83,12 @@ class Balita extends Model
     {
         return $this->hasMany(Imunisasi::class, 'balita_id');
     }
+
+    /**
+     * @return HasMany<KunjunganRumah, $this>
+     */
+    public function kunjunganRumah(): HasMany
+    {
+        return $this->hasMany(KunjunganRumah::class, 'balita_id');
+    }
 }
