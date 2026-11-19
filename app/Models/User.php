@@ -32,11 +32,6 @@ class User extends Authenticatable
         ];
     }
 
-<<<<<<< HEAD
-    /**
-     * @return HasOne<Kader, $this>
-     */
-=======
     // ─── Helpers role ────────────────────────────────────────────
 
     public function isAdmin(): bool
@@ -66,18 +61,17 @@ class User extends Authenticatable
 
     // ─── Relasi ──────────────────────────────────────────────────
 
->>>>>>> Radja_Branch
+    /**
+     * @return HasOne<Kader, $this>
+     */
     public function kader(): HasOne
     {
         return $this->hasOne(Kader::class);
     }
 
-<<<<<<< HEAD
     /**
      * @return HasOne<OrangTua, $this>
      */
-=======
->>>>>>> Radja_Branch
     public function orangTua(): HasOne
     {
         return $this->hasOne(OrangTua::class);

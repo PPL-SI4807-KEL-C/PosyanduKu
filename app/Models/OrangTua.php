@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,15 +25,6 @@ class OrangTua extends Model
     /**
      * @var list<string>
      */
-=======
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class OrangTua extends Model
-{
-    protected $table = 'orang_tua';
-
->>>>>>> Radja_Branch
     protected $fillable = [
         'user_id',
         'posyandu_id',
@@ -45,7 +35,6 @@ class OrangTua extends Model
         'diverifikasi_oleh',
     ];
 
-<<<<<<< HEAD
     /**
      * @return BelongsTo<User, $this>
      */
@@ -78,16 +67,3 @@ class OrangTua extends Model
         return $this->hasMany(Rsvp::class, 'orang_tua_id');
     }
 }
-=======
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function posyandu(): BelongsTo
-    {
-        return $this->belongsTo(Posyandu::class);
-    }
-}
-
->>>>>>> Radja_Branch

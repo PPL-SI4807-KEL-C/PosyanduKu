@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
 use Database\Factories\KaderFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -54,39 +53,23 @@ class Kader extends Model
     protected $table = 'kader';
 
     /** @var list<string> */
-=======
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class Kader extends Model
-{
-    protected $table = 'kader';
-
->>>>>>> Radja_Branch
     protected $fillable = [
         'user_id',
         'posyandu_id',
         'telepon',
     ];
 
-<<<<<<< HEAD
     /** @return BelongsTo<User, $this> */
-=======
->>>>>>> Radja_Branch
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-<<<<<<< HEAD
     /** @return BelongsTo<Posyandu, $this> */
-=======
->>>>>>> Radja_Branch
     public function posyandu(): BelongsTo
     {
         return $this->belongsTo(Posyandu::class);
     }
-<<<<<<< HEAD
 
     public function isAktif(): bool
     {
@@ -137,7 +120,3 @@ class Kader extends Model
         }
     }
 }
-=======
-}
-
->>>>>>> Radja_Branch
