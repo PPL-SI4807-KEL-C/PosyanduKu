@@ -14,7 +14,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             MasterDataSeeder::class,   // posyandu, akun, kader, orang tua, balita
-            JenisVaksinSeeder::class,  // master vaksin untuk PBI-11
+            JenisVaksinSeeder::class,  // master vaksin untuk PBI-10
+            ImunisasiSeeder::class,    // catatan imunisasi contoh untuk PBI-11
         ]);
     }
 }
