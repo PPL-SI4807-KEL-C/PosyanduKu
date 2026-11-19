@@ -20,14 +20,14 @@ class PosyanduTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // Halaman posyandu hanya untuk admin yang login dan aktif.
+        $this->actingAs($this->pengguna('admin'));
     }
 
     private function pengguna(string $role): User
     {
-        $user = User::factory()->create();
-        $user->forceFill(['role' => $role])->save();
-
-        return $user;
+        return User::factory()->create(['role' => $role, 'aktif' => true]);
     }
 
     public function test_admin_dapat_membuka_halaman_posyandu(): void
