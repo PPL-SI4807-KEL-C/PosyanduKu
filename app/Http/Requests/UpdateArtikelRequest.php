@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\Artikel;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateArtikelRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * Pembatasan role admin/kader dipasang di route setelah autentikasi (FR-08) tersedia.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'judul' => ['required', 'string', 'max:255'],
+            'isi' => ['required', 'string'],
+            'kategori' => ['required', Rule::in(Artikel::KATEGORI_LIST)],
+            'status' => ['required', Rule::in([Artikel::STATUS_DRAFT, Artikel::STATUS_TERBIT, Artikel::STATUS_ARSIP])],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'judul.required' => 'Judul artikel wajib diisi.',
+            'isi.required' => 'Isi artikel wajib diisi.',
+            'kategori.required' => 'Kategori artikel wajib dipilih.',
+            'kategori.in' => 'Kategori yang dipilih tidak valid.',
+            'status.required' => 'Status artikel wajib dipilih.',
+            'status.in' => 'Status yang dipilih tidak valid.',
+        ];
+    }
+}

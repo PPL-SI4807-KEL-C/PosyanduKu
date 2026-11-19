@@ -1,0 +1,22 @@
+# Pemilik kode: perubahan pada path berikut otomatis meminta review dari pemiliknya.
+# GANTI @username-github-* dengan username GitHub masing-masing anggota sebelum di-commit.
+
+# Default: semua perubahan direview PM
+*                                   @FerrerN
+
+# Dokumen acuan dan aturan tim
+/docs/                              @FerrerN
+/.ai/                               @FerrerN
+/.github/                           @FerrerN
+
+# Migration dan seeder tabel master (dibekukan, lihat K-12)
+/database/migrations/*_create_posyandu_table.php     @FerrerN
+/database/migrations/*_create_kader_table.php        @FerrerN
+/database/migrations/*_create_orang_tua_table.php    @username-github-wildan
+/database/migrations/*_create_balita_table.php       @username-github-wildan
+/database/seeders/MasterDataSeeder.php               @FerrerN @username-github-wildan
+
+# Autentikasi dan Docker
+/routes/auth.php                    @username-github-radja
+/compose.yaml                       @FerrerN
+/docker/                            @FerrerN

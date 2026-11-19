@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             MasterDataSeeder::class,   // posyandu, akun, kader, orang tua, balita
             JenisVaksinSeeder::class,  // master vaksin untuk PBI-10
             ImunisasiSeeder::class,    // catatan imunisasi contoh untuk PBI-11
+            ArtikelSeeder::class,      // artikel edukasi untuk PBI-19
         ]);
     }
 }
