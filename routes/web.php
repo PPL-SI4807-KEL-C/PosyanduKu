@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\KaderController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FiturSegeraController;
@@ -22,10 +23,13 @@ Route::get('dashboard', DashboardController::class)->name('dashboard');
 Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
 // Area admin (bidan/puskesmas).
-// TODO: tambahkan middleware auth + role admin setelah autentikasi (FR-08) selesai.
-Route::prefix('admin')->name('admin.')->group(function () {
+// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
+Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
     // PBI-01 Kelola Data Posyandu (PSKC-1)
     Route::resource('posyandu', PosyanduController::class)->except('show');
+
+    // PBI-02 Kelola Akun Kader (PSKC-2)
+    Route::resource('kader', KaderController::class)->except('show');
 });
 
 // Area kader.

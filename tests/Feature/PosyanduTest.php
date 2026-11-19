@@ -22,6 +22,36 @@ class PosyanduTest extends TestCase
         $this->withoutVite();
     }
 
+    private function pengguna(string $role): User
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['role' => $role])->save();
+
+        return $user;
+    }
+
+    public function test_admin_dapat_membuka_halaman_posyandu(): void
+    {
+        $this->actingAs($this->pengguna('admin'))
+            ->get(route('admin.posyandu.index'))
+            ->assertOk();
+    }
+
+    public function test_kader_dan_orang_tua_tidak_dapat_mengelola_posyandu(): void
+    {
+        $posyandu = Posyandu::factory()->create();
+
+        $this->actingAs($this->pengguna('kader'))
+            ->get(route('admin.posyandu.index'))
+            ->assertForbidden();
+
+        $this->actingAs($this->pengguna('orang_tua'))
+            ->delete(route('admin.posyandu.destroy', $posyandu))
+            ->assertForbidden();
+
+        $this->assertModelExists($posyandu);
+    }
+
     public function test_daftar_posyandu_ditampilkan(): void
     {
         $posyandu = Posyandu::factory()->create(['nama' => 'Posyandu Melati 01']);
