@@ -73,10 +73,25 @@ class Balita extends Model
     }
 
     /**
+<<<<<<< HEAD
+     * @return HasMany<Imunisasi, $this>
+     */
+    public function imunisasi(): HasMany
+    {
+        return $this->hasMany(Imunisasi::class, 'balita_id');
+    }
+
+    /**
+=======
+>>>>>>> origin/main
      * @return HasMany<KunjunganRumah, $this>
      */
     public function kunjunganRumah(): HasMany
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main

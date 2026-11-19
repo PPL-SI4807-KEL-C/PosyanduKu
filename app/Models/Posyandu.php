@@ -79,6 +79,22 @@ class Posyandu extends Model
     }
 
     /**
+     * @return HasMany<Kader, $this>
+     */
+    public function kader(): HasMany
+    {
+        return $this->hasMany(Kader::class, 'posyandu_id');
+    }
+
+    /**
+     * @return HasMany<Balita, $this>
+     */
+    public function balita(): HasMany
+    {
+        return $this->hasMany(Balita::class, 'posyandu_id');
+    }
+
+    /**
      * @return HasMany<JadwalPosyandu, $this>
      */
     public function jadwalPosyandu(): HasMany

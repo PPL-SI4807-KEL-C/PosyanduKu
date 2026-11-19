@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -69,6 +70,12 @@ class Kader extends Model
     public function posyandu(): BelongsTo
     {
         return $this->belongsTo(Posyandu::class);
+    }
+
+    /** @return HasMany<Imunisasi, $this> */
+    public function imunisasi(): HasMany
+    {
+        return $this->hasMany(Imunisasi::class);
     }
 
     public function isAktif(): bool
