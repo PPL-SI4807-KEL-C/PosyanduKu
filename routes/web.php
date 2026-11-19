@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\KaderController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\StandarAntropometriController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\ImunisasiController;
@@ -12,20 +14,37 @@ use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\KunjunganRumahController;
+use App\Http\Controllers\LaporanSkdnController;
 use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// ─── Halaman publik ──────────────────────────────────────────
+Route::get('/', fn () => view('landing'))->name('home');
+
+// ─── Auth (guest only) ──────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login']);
+
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
 });
 
-// Dashboard admin dan kader (FR-10, PSKC-35).
-// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
-Route::get('dashboard', DashboardController::class)->name('dashboard');
+// ─── Logout (auth only) ─────────────────────────────────────
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ─── Dashboard (auth only) ──────────────────────────────────
+Route::get('/dashboard', DashboardController::class)
+    ->middleware('auth')
+    ->name('dashboard');
 
 // Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
 Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
+<<<<<<< HEAD
 // Rute umum PBI-10 dan PBI-11 (kompatibel langsung dengan view & test)
 Route::resource('vaksin', JenisVaksinController::class);
 Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
@@ -34,6 +53,25 @@ Route::resource('imunisasi', ImunisasiController::class);
 // Area admin (bidan/puskesmas).
 // TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
 Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+=======
+// ─── PSKC-16 & PSKC-17 (Routes global untuk admin & kader) ──
+Route::middleware(['auth', 'role:admin,kader'])->group(function () {
+    Route::resource('skdn', LaporanSkdnController::class)
+        ->parameter('skdn', 'laporan_skdn');
+    Route::patch('/skdn/{laporan_skdn}/kirim', [LaporanSkdnController::class, 'kirim'])
+        ->name('skdn.kirim');
+    Route::patch('/skdn/{laporan_skdn}/verifikasi', [LaporanSkdnController::class, 'verifikasi'])
+        ->name('skdn.verifikasi');
+    Route::patch('/skdn/{laporan_skdn}/kembalikan', [LaporanSkdnController::class, 'kembalikan'])
+        ->name('skdn.kembalikan');
+
+    Route::resource('kunjungan', KunjunganRumahController::class)
+        ->parameter('kunjungan', 'kunjungan');
+});
+
+// ─── Area admin (bidan/puskesmas) ───────────────────────────
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+>>>>>>> origin/main
     // PBI-01 Kelola Data Posyandu (PSKC-1)
     Route::resource('posyandu', PosyanduController::class)->except('show');
 
@@ -45,13 +83,20 @@ Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function
     Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
     Route::resource('antropometri', StandarAntropometriController::class)->parameters(['antropometri' => 'antropometri']);
 
+<<<<<<< HEAD
     // PBI-10 Kelola Jenis Vaksin (PSKC-10) untuk menu Navigasi Admin
     Route::patch('jenis-vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('jenis-vaksin.toggle');
     Route::resource('jenis-vaksin', JenisVaksinController::class)->parameters(['jenis-vaksin' => 'vaksin']);
+=======
+    // PBI-16 Kelola Laporan SKDN (Admin: lihat & verifikasi)
+    Route::resource('skdn', LaporanSkdnController::class)
+        ->parameter('skdn', 'laporan_skdn')
+        ->only(['index', 'show']);
+>>>>>>> origin/main
 });
 
-// Area kader.
-Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function () {
+// ─── Area kader ─────────────────────────────────────────────
+Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->group(function () {
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
 
@@ -65,6 +110,14 @@ Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function
     Route::get('rsvp', [RekapRsvpController::class, 'index'])->name('rsvp.index');
     Route::get('rsvp/{jadwal}', [RekapRsvpController::class, 'show'])->name('rsvp.show');
 
+    // PBI-16 Kelola Laporan SKDN (Kader)
+    Route::resource('skdn', LaporanSkdnController::class)
+        ->parameter('skdn', 'laporan_skdn');
+
+    // PBI-17 Kelola Kunjungan Rumah (Kader)
+    Route::resource('kunjungan', KunjunganRumahController::class)
+        ->parameter('kunjungan', 'kunjungan');
+
     // PBI-19 Kelola Artikel Edukasi (PSKC-19)
     Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('artikel.publik');
     Route::resource('artikel', ArtikelController::class);
@@ -73,8 +126,8 @@ Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function
     Route::resource('skrining-kpsp', SkriningKpspController::class)->parameters(['skrining-kpsp' => 'skriningKpsp']);
 });
 
-// Area orang tua.
-Route::prefix('orang-tua')->name('orang-tua.')->middleware('role:orang_tua')->group(function () {
+// ─── Area orang tua ─────────────────────────────────────────
+Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_tua'])->group(function () {
     // PBI-08 Riwayat pertumbuhan dan grafik anak
     Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');
 

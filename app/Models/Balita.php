@@ -10,10 +10,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Data balita yang terdaftar di posyandu (PBI-05, PSKC-5).
- *
- * Model stub – dibutuhkan oleh banyak PBI (08, 09, 11, 12, 14, 15, 17, 20)
- * sebagai target relasi BelongsTo. PIC PBI-05 (Wildan) melengkapi konstanta,
- * factory, scope, dan relasi sesuai kebutuhan fiturnya.
  */
 #[Table(name: 'balita')]
 class Balita extends Model
@@ -77,6 +73,7 @@ class Balita extends Model
     }
 
     /**
+<<<<<<< HEAD
      * @return HasMany<Imunisasi, $this>
      */
     public function imunisasi(): HasMany
@@ -85,10 +82,16 @@ class Balita extends Model
     }
 
     /**
+=======
+>>>>>>> origin/main
      * @return HasMany<KunjunganRumah, $this>
      */
     public function kunjunganRumah(): HasMany
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main
