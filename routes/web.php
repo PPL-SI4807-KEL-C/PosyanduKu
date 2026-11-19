@@ -1,11 +1,13 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Admin\KaderController;
 use App\Http\Controllers\Admin\PosyanduController;
+use App\Http\Controllers\Admin\StandarAntropometriController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
+use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use App\Http\Controllers\OrangTua\RsvpController;
@@ -30,10 +32,18 @@ Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function
 
     // PBI-02 Kelola Akun Kader (PSKC-2)
     Route::resource('kader', KaderController::class)->except('show');
+
+    // PBI-07 Kelola Standar Antropometri (PSKC-7)
+    Route::get('antropometri/impor', [StandarAntropometriController::class, 'formImpor'])->name('antropometri.impor');
+    Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
+    Route::resource('antropometri', StandarAntropometriController::class)->parameters(['antropometri' => 'antropometri']);
 });
 
 // Area kader.
 Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function () {
+    // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
+    Route::resource('pemeriksaan', PemeriksaanController::class);
+
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
     Route::resource('jadwal', JadwalPosyanduController::class);
 
@@ -51,6 +61,9 @@ Route::prefix('kader')->name('kader.')->middleware('role:kader')->group(function
 
 // Area orang tua.
 Route::prefix('orang-tua')->name('orang-tua.')->middleware('role:orang_tua')->group(function () {
+    // PBI-08 Riwayat pertumbuhan dan grafik anak
+    Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');
+
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
     Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');
 

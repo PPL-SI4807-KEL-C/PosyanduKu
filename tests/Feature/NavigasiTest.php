@@ -81,19 +81,26 @@ class NavigasiTest extends TestCase
 
         $this->assertTrue($menu['Skrining KPSP']['tersedia']);
         $this->assertSame(route('kader.skrining-kpsp.index'), $menu['Skrining KPSP']['url']);
-        $this->assertFalse($menu['Pemeriksaan']['tersedia']);
-        $this->assertSame(route('fitur.segera', 'kader.pemeriksaan.index'), $menu['Pemeriksaan']['url']);
+        $this->assertFalse($menu['Rujukan']['tersedia']);
+        $this->assertSame(route('fitur.segera', 'kader.rujukan.index'), $menu['Rujukan']['url']);
     }
 
     public function test_halaman_sedang_dikembangkan_menampilkan_pbi_dan_pic(): void
     {
-        $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
-            ->get(route('fitur.segera', 'kader.pemeriksaan.index'))
+        $item = collect(Navigasi::MENU)->flatten(1)->firstWhere('label', 'Rujukan');
+
+        $this->assertNotNull($item, 'Menu Rujukan tidak ditemukan di Navigasi::MENU.');
+
+        $respons = $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
+            ->get(route('fitur.segera', 'kader.rujukan.index'))
             ->assertOk()
             ->assertSee('Fitur ini sedang dikembangkan.')
-            ->assertSee('PBI-08')
-            ->assertSee('Abdurrahman')
+            ->assertSee($item['pbi'])
             ->assertSee('aria-current="page"', false);
+
+        if (isset($item['pic'])) {
+            $respons->assertSee($item['pic']);
+        }
     }
 
     public function test_halaman_sedang_dikembangkan_hanya_untuk_menu_terdaftar(): void
