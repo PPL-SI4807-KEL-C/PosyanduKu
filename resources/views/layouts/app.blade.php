@@ -68,12 +68,12 @@
     </header>
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        @if (session('sukses'))
-            <x-alert jenis="sukses">{{ session('sukses') }}</x-alert>
+        @if (session('sukses') || session('success'))
+            <x-alert jenis="sukses">{{ session('sukses') ?? session('success') }}</x-alert>
         @endif
 
-        @if (session('gagal'))
-            <x-alert jenis="gagal">{{ session('gagal') }}</x-alert>
+        @if (session('gagal') || session('error'))
+            <x-alert jenis="gagal">{{ session('gagal') ?? session('error') }}</x-alert>
         @endif
 
         @yield('content')
