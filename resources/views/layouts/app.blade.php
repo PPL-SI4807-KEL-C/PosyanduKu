@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>@yield('title', config('app.name', 'PosyanduKu'))</title>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    {{-- Navigasi --}}
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                {{-- Logo & Links --}}
+                <div class="flex items-center gap-8">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2 text-xl font-semibold text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        PosyanduKu
+                    </a>
+
+                    @auth
+                        <div class="hidden sm:flex items-center gap-4 text-sm font-medium">
+                            <a href="{{ route('dashboard') }}"
+                               class="{{ request()->routeIs('dashboard') ? 'text-emerald-600 font-semibold' : 'text-gray-600 hover:text-gray-900' }}">
+                                Dashboard
+                            </a>
+
+                            @if (Auth::user()->isAdmin() || Auth::user()->isKader())
+                                <a href="{{ route('skdn.index') }}"
+                                   class="{{ request()->routeIs('skdn.*') ? 'text-emerald-600 font-semibold' : 'text-gray-600 hover:text-gray-900' }}">
+                                    Laporan SKDN
+                                </a>
+                                <a href="{{ route('kunjungan.index') }}"
+                                   class="{{ request()->routeIs('kunjungan.*') ? 'text-emerald-600 font-semibold' : 'text-gray-600 hover:text-gray-900' }}">
+                                    Kunjungan Rumah
+                                </a>
+                            @endif
+                        </div>
+                    @endauth
+                </div>
+
+                {{-- Menu kanan --}}
+                <div class="flex items-center gap-4">
+                    @auth
+                        <span class="text-sm text-gray-600">
+                            {{ Auth::user()->name }}
+                            <span class="inline-block px-2 py-0.5 ml-1 text-xs rounded-full
+                                {{ Auth::user()->role === 'admin' ? 'bg-red-100 text-red-700' : '' }}
+                                {{ Auth::user()->role === 'kader' ? 'bg-blue-100 text-blue-700' : '' }}
+                                {{ Auth::user()->role === 'orang_tua' ? 'bg-emerald-100 text-emerald-700' : '' }}
+                            ">
+                                {{ str_replace('_', ' ', ucfirst(Auth::user()->role)) }}
+                            </span>
+                        </span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                class="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-4">
+                                Logout
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="text-sm text-gray-600 hover:text-gray-800">
+                            Login
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="text-sm px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                            Daftar
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {{-- Konten --}}
+    <main class="flex-1">
+        @yield('content')
+    </main>
+
+    {{-- Footer --}}
+    <footer class="bg-white border-t py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
+            &copy; {{ date('Y') }} PosyanduKu &mdash; Kelompok C PPL-SI4807
+        </div>
+    </footer>
+
+</body>
+</html>
+
