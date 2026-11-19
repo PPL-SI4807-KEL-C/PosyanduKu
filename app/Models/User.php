@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -28,5 +29,21 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * @return HasOne<Kader, $this>
+     */
+    public function kader(): HasOne
+    {
+        return $this->hasOne(Kader::class);
+    }
+
+    /**
+     * @return HasOne<OrangTua, $this>
+     */
+    public function orangTua(): HasOne
+    {
+        return $this->hasOne(OrangTua::class);
     }
 }

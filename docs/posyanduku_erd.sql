@@ -151,6 +151,7 @@ CREATE TABLE pemeriksaan (
   status_gizi       VARCHAR(50) NULL,
   berisiko_stunting BOOLEAN NOT NULL DEFAULT FALSE,
   alasan_koreksi    VARCHAR(255) NULL,
+  alasan_hapus      VARCHAR(255) NULL,
   created_at        TIMESTAMP NULL,
   updated_at        TIMESTAMP NULL,
   deleted_at        TIMESTAMP NULL,         -- soft delete

@@ -61,7 +61,7 @@ class MasterDataSeeder extends Seeder
             $userId = $akun($nama, $email, 'orang_tua');
             $orangTua[$email] = DB::table('orang_tua')->insertGetId([
                 'user_id' => $userId, 'posyandu_id' => $posyandu,
-                'alamat' => 'Jl. Contoh No. ' . (count($orangTua) + 1), 'telepon' => $telepon,
+                'alamat' => 'Jl. Contoh No. '.(count($orangTua) + 1), 'telepon' => $telepon,
                 'status_verifikasi' => 'terverifikasi', 'diverifikasi_oleh' => $kader[$posyandu],
                 'created_at' => $now, 'updated_at' => $now,
             ]);

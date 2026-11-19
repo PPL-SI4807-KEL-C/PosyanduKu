@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  judul-pr:
+    name: Format judul PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Cek format type(scope): PSKC-xx ringkasan"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Judul PR: $TITLE"
+          if ! echo "$TITLE" | grep -Eq '^(feat|fix|test|refactor|style|docs|chore|perf|revert)(\([a-z0-9-]+\))?: (PSKC-[0-9]+ )?.+'; then
+            echo "::error::Judul PR harus mengikuti format 'type(scope): PSKC-xx ringkasan'. Lihat docs/panduan-commit.md"
+            exit 1
+          fi
+          if echo "$TITLE" | grep -Eq '^(feat|fix|test|refactor)' && ! echo "$TITLE" | grep -Eq 'PSKC-[0-9]+'; then
+            echo "::error::PR bertipe feat/fix/test/refactor wajib memuat key Jira (PSKC-xx)."
+            exit 1
+          fi
+
+  tests:
+    name: Test dan gaya kode
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: posyanduku_test
+          MYSQL_ROOT_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psecret"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: posyanduku_test
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Riwayat lengkap dibutuhkan Pint --diff untuk membandingkan dengan origin/main
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          # Sama dengan ekstensi di docker/php/Dockerfile
+          extensions: mbstring, pdo_mysql, zip, gd, intl, bcmath, exif
+          coverage: none
+
+      - name: Install dependensi Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          # Vite 8 butuh Node ^20.19 atau >=22.12; Node 20 sudah EOL
+          node-version: '22'
+          cache: npm
+
+      - name: Build aset (Vite)
+        run: npm ci && npm run build
+
+      - name: Siapkan .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Hanya file yang berubah sejak bercabang dari main yang dicek, agar file lama
+      # milik anggota lain tidak membuat CI gagal sebelum mereka merapikannya sendiri.
+      - name: Cek gaya kode (Laravel Pint)
+        run: vendor/bin/pint --test --diff=origin/main
+
+      - name: Migrasi dan seeder
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Jalankan test
+        run: php artisan test
+
+# Catatan: uji Laravel Dusk belum dijalankan di CI. Tambahkan job terpisah setelah PSKC-33 (setup Dusk) selesai.
