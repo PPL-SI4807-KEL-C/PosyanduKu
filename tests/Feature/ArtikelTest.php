@@ -19,6 +19,10 @@ class ArtikelTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        $this->actingAs(User::factory()->create([
+            'role' => 'kader',
+            'aktif' => true,
+        ]));
     }
 
     // -----------------------------------------------------------------------
@@ -97,13 +101,38 @@ class ArtikelTest extends TestCase
         $this->assertSame(12, $response->viewData('artikel')->total());
     }
 
+    public function test_admin_dapat_membuka_halaman_kelola_artikel(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'aktif' => true]))
+            ->get(route('kader.artikel.index'))
+            ->assertOk();
+    }
+
+    public function test_orang_tua_dapat_membuka_halaman_artikel_publik(): void
+    {
+        Artikel::factory()->terbit()->create(['judul' => 'Artikel Terbit Publik']);
+
+        $this->actingAs(User::factory()->create(['role' => 'orang_tua', 'aktif' => true]))
+            ->get(route('kader.artikel.publik'))
+            ->assertOk()
+            ->assertSee('Artikel Terbit Publik');
+    }
+
+    public function test_orang_tua_tidak_dapat_membuka_halaman_kelola_artikel(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'orang_tua', 'aktif' => true]))
+            ->get(route('kader.artikel.index'))
+            ->assertForbidden();
+    }
+
     public function test_orang_tua_hanya_melihat_artikel_terbit_di_halaman_publik(): void
     {
         Artikel::factory()->create(['judul' => 'Artikel Draft Tersembunyi', 'status' => Artikel::STATUS_DRAFT]);
         Artikel::factory()->terbit()->create(['judul' => 'Artikel Terbit Publik']);
         Artikel::factory()->arsip()->create(['judul' => 'Artikel Arsip Tersembunyi']);
 
-        $this->get(route('kader.artikel.publik'))
+        $this->actingAs(User::factory()->create(['role' => 'orang_tua', 'aktif' => true]))
+            ->get(route('kader.artikel.publik'))
             ->assertOk()
             ->assertSee('Artikel Terbit Publik')
             ->assertDontSee('Artikel Draft Tersembunyi')
@@ -128,6 +157,27 @@ class ArtikelTest extends TestCase
         $this->get(route('kader.artikel.show', $artikel))
             ->assertOk()
             ->assertSee('Detail Artikel Terbit');
+    }
+
+    public function test_orang_tua_dapat_membuka_detail_artikel_terbit_dan_kembali_ke_daftar_publik(): void
+    {
+        $artikel = Artikel::factory()->terbit()->create(['judul' => 'Detail Artikel Publik']);
+
+        $this->actingAs(User::factory()->create(['role' => 'orang_tua', 'aktif' => true]))
+            ->get(route('kader.artikel.show', $artikel))
+            ->assertOk()
+            ->assertSee('Detail Artikel Publik')
+            ->assertSee(route('kader.artikel.publik'))
+            ->assertDontSee('Ubah');
+    }
+
+    public function test_orang_tua_tidak_dapat_membuka_detail_artikel_nonpublik(): void
+    {
+        $artikel = Artikel::factory()->create(['status' => Artikel::STATUS_DRAFT]);
+
+        $this->actingAs(User::factory()->create(['role' => 'orang_tua', 'aktif' => true]))
+            ->get(route('kader.artikel.show', $artikel))
+            ->assertNotFound();
     }
 
     // -----------------------------------------------------------------------
@@ -155,12 +205,13 @@ class ArtikelTest extends TestCase
     {
         $artikel = Artikel::factory()->create(['status' => Artikel::STATUS_DRAFT]);
 
-        $this->put(route('kader.artikel.update', $artikel), [
-            'judul' => $artikel->judul,
-            'isi' => $artikel->isi,
-            'kategori' => $artikel->kategori,
-            'status' => Artikel::STATUS_TERBIT,
-        ])->assertRedirect(route('kader.artikel.index'));
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'aktif' => true]))
+            ->put(route('kader.artikel.update', $artikel), [
+                'judul' => $artikel->judul,
+                'isi' => $artikel->isi,
+                'kategori' => $artikel->kategori,
+                'status' => Artikel::STATUS_TERBIT,
+            ])->assertRedirect(route('kader.artikel.index'));
 
         $this->assertSame(Artikel::STATUS_TERBIT, $artikel->refresh()->status);
     }
@@ -169,12 +220,13 @@ class ArtikelTest extends TestCase
     {
         $artikel = Artikel::factory()->terbit()->create();
 
-        $this->put(route('kader.artikel.update', $artikel), [
-            'judul' => $artikel->judul,
-            'isi' => $artikel->isi,
-            'kategori' => $artikel->kategori,
-            'status' => Artikel::STATUS_ARSIP,
-        ])->assertRedirect(route('kader.artikel.index'));
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'aktif' => true]))
+            ->put(route('kader.artikel.update', $artikel), [
+                'judul' => $artikel->judul,
+                'isi' => $artikel->isi,
+                'kategori' => $artikel->kategori,
+                'status' => Artikel::STATUS_ARSIP,
+            ])->assertRedirect(route('kader.artikel.index'));
 
         $this->assertSame(Artikel::STATUS_ARSIP, $artikel->refresh()->status);
     }
