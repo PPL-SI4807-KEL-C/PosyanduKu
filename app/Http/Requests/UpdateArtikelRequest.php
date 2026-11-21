@@ -12,7 +12,7 @@ class UpdateArtikelRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      *
-     * Pembatasan role admin/kader dipasang di route setelah autentikasi (FR-08) tersedia.
+     * Hak akses admin/kader dibatasi oleh middleware pada route.
      */
     public function authorize(): bool
     {
