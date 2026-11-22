@@ -90,8 +90,6 @@ class Balita extends Model
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
     }
-<<<<<<< HEAD
+
 }
-=======
-}
->>>>>>> origin/main
+

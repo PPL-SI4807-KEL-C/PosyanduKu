@@ -11,11 +11,13 @@ use App\Http\Controllers\ImunisasiController;
 use App\Http\Controllers\JenisVaksinController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
+use App\Http\Controllers\Kader\OrangTuaController;
 use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
+use App\Http\Controllers\OrangTua\ProfilController;
 use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
 
@@ -99,6 +101,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
 // ─── Area kader ─────────────────────────────────────────────
 Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->group(function () {
+    // PBI-04 Kelola dan Verifikasi Data Orang Tua/Wali (PSKC-4)
+    Route::resource('orang-tua', OrangTuaController::class)->parameters(['orang-tua' => 'orang_tua'])->except(['create', 'store']);
+    Route::patch('orang-tua/{orang_tua}/verifikasi', [OrangTuaController::class, 'verifikasi'])->name('orang-tua.verifikasi');
+    Route::patch('orang-tua/{orang_tua}/tolak', [OrangTuaController::class, 'tolak'])->name('orang-tua.tolak');
+
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
 
@@ -126,6 +133,10 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
 
 // ─── Area orang tua ─────────────────────────────────────────
 Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_tua'])->group(function () {
+    // PBI-04 Kelola Profil Orang Tua/Wali (PSKC-4)
+    Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
+
     // PBI-08 Riwayat pertumbuhan dan grafik anak
     Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');
 
