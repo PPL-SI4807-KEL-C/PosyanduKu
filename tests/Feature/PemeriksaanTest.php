@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pemeriksaan;
 use App\Models\StandarAntropometri;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -23,6 +24,10 @@ class PemeriksaanTest extends TestCase
 
         // Siapkan standar antropometri acuan
         $this->siapkanStandar();
+
+        // Halaman pemeriksaan kader hanya untuk kader yang login dan aktif. Akun ini sengaja
+        // tanpa baris kader agar kader_id yang tercatat tetap milik kader buatan test.
+        $this->actingAs(User::factory()->create(['role' => 'kader', 'aktif' => true]));
     }
 
     private function siapkanStandar(): void
@@ -203,7 +208,8 @@ class PemeriksaanTest extends TestCase
             'tinggi' => 75.0,
         ]);
 
-        $this->get(route('orang-tua.pemeriksaan.index'))
+        $this->actingAs(User::find($data['ortu_user_id']))
+            ->get(route('orang-tua.pemeriksaan.index'))
             ->assertOk()
             ->assertSee('Anak Kandung')
             ->assertSee('bukan diagnosis medis');

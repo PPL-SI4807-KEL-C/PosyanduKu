@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\StandarAntropometri;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -19,6 +20,9 @@ class StandarAntropometriTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // Halaman standar antropometri hanya untuk admin yang login dan aktif.
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'aktif' => true]));
     }
 
     private function payloadStandar(array $overrides = []): array
