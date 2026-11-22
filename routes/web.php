@@ -44,10 +44,15 @@ Route::get('/dashboard', DashboardController::class)
 // Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
 Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
-// Rute umum PBI-10 dan PBI-11 (kompatibel langsung dengan view & test)
-Route::resource('vaksin', JenisVaksinController::class);
-Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
-Route::resource('imunisasi', ImunisasiController::class);
+// Rute umum PBI-10 dan PBI-11 (dipakai view & test). Wajib login sesuai role (NFR-02).
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('vaksin', JenisVaksinController::class);
+    Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
+});
+
+Route::middleware(['auth', 'role:kader'])->group(function () {
+    Route::resource('imunisasi', ImunisasiController::class);
+});
 
 // PBI-19 Kelola artikel oleh admin/kader, dan baca artikel terbit oleh semua role.
 Route::name('kader.')->middleware(['auth', 'role:admin,kader'])->group(function () {
