@@ -23,7 +23,7 @@ use Illuminate\View\View;
  * Status gizi BB/U, TB/U, dan BB/TB dihitung otomatis dari standar antropometri (PBI-07).
  * TB/U di bawah −2 SD ditandai berisiko stunting.
  *
- * TODO: Pasang middleware auth + role setelah autentikasi (FR-08) selesai.
+ * Kader hanya mengelola pemeriksaan balita di posyandunya; orang tua hanya anaknya.
  */
 class PemeriksaanController extends Controller
 {
@@ -34,8 +34,11 @@ class PemeriksaanController extends Controller
     {
         $balitaId = $request->integer('balita_id') ?: null;
 
+        $posyanduId = $this->kaderLogin()->posyandu_id;
+
         $query = Pemeriksaan::query()
             ->with(['balita', 'kader.user'])
+            ->whereHas('balita', fn ($q) => $q->where('posyandu_id', $posyanduId))
             ->orderByDesc('tanggal');
 
         if ($balitaId !== null) {
@@ -45,6 +48,7 @@ class PemeriksaanController extends Controller
         $pemeriksaan = $query->paginate(10)->withQueryString();
 
         $balitaList = Balita::query()
+            ->where('posyandu_id', $posyanduId)
             ->where('status', 'aktif')
             ->orderBy('nama')
             ->get(['id', 'nama']);
@@ -63,8 +67,9 @@ class PemeriksaanController extends Controller
     {
         $orangTuaId = $this->getOrangTuaId();
 
+        // Orang tua tanpa profil tidak melihat data anak siapa pun.
         $anakList = Balita::query()
-            ->when($orangTuaId, fn ($q) => $q->where('orang_tua_id', $orangTuaId))
+            ->where('orang_tua_id', $orangTuaId ?? 0)
             ->where('status', 'aktif')
             ->orderBy('nama')
             ->get();
@@ -105,6 +110,8 @@ class PemeriksaanController extends Controller
      */
     public function show(Pemeriksaan $pemeriksaan): View
     {
+        $this->pastikanPosyanduKader($pemeriksaan);
+
         $riwayatGrafik = Pemeriksaan::query()
             ->untukBalita($pemeriksaan->balita_id)
             ->orderBy('tanggal')
@@ -119,6 +126,7 @@ class PemeriksaanController extends Controller
     public function create(): View
     {
         $balitaList = Balita::query()
+            ->where('posyandu_id', $this->kaderLogin()->posyandu_id)
             ->where('status', 'aktif')
             ->orderBy('nama')
             ->get(['id', 'nama', 'tgl_lahir', 'jenis_kelamin']);
@@ -145,11 +153,9 @@ class PemeriksaanController extends Controller
             (float) $validated['tinggi'],
         );
 
-        $kader = Kader::first();
-
         $pemeriksaan = Pemeriksaan::create([
             ...$validated,
-            'kader_id' => $kader?->id ?? 1,
+            'kader_id' => $this->kaderLogin()->id,
             'umur_bulan' => $umurBulan,
             ...$statusGizi,
         ]);
@@ -166,7 +172,10 @@ class PemeriksaanController extends Controller
 
     public function edit(Pemeriksaan $pemeriksaan): View
     {
+        $this->pastikanPosyanduKader($pemeriksaan);
+
         $balitaList = Balita::query()
+            ->where('posyandu_id', $this->kaderLogin()->posyandu_id)
             ->where('status', 'aktif')
             ->orderBy('nama')
             ->get(['id', 'nama', 'tgl_lahir', 'jenis_kelamin']);
@@ -179,6 +188,8 @@ class PemeriksaanController extends Controller
 
     public function update(UpdatePemeriksaanRequest $request, Pemeriksaan $pemeriksaan): RedirectResponse
     {
+        $this->pastikanPosyanduKader($pemeriksaan);
+
         $validated = $request->validated();
 
         $balita = $pemeriksaan->balita;
@@ -207,6 +218,8 @@ class PemeriksaanController extends Controller
 
     public function destroy(Request $request, Pemeriksaan $pemeriksaan): RedirectResponse
     {
+        $this->pastikanPosyanduKader($pemeriksaan);
+
         $request->validate([
             'alasan_hapus' => ['required', 'string', 'max:255'],
         ], [
@@ -223,18 +236,37 @@ class PemeriksaanController extends Controller
             ->with('sukses', "Data pemeriksaan {$balitaNama} berhasil dihapus.");
     }
 
+    /**
+     * Profil orang tua milik user yang login, atau null jika belum ada.
+     */
     protected function getOrangTuaId(): ?int
     {
-        if (auth()->check()) {
-            $user = auth()->user();
-            $orangTuaId = DB::table('orang_tua')->where('user_id', $user->id)->value('id');
-            if ($orangTuaId) {
-                return (int) $orangTuaId;
-            }
-        }
-
-        $orangTuaId = DB::table('orang_tua')->value('id');
+        $orangTuaId = DB::table('orang_tua')->where('user_id', auth()->id())->value('id');
 
         return $orangTuaId ? (int) $orangTuaId : null;
+    }
+
+    /**
+     * Profil kader milik user yang login; akun kader tanpa profil kader ditolak.
+     */
+    protected function kaderLogin(): Kader
+    {
+        $kader = auth()->user()->kader;
+
+        abort_if($kader === null, 403, 'Akun Anda belum terdaftar sebagai kader posyandu.');
+
+        return $kader;
+    }
+
+    /**
+     * Tolak akses ke pemeriksaan balita dari posyandu lain.
+     */
+    protected function pastikanPosyanduKader(Pemeriksaan $pemeriksaan): void
+    {
+        abort_unless(
+            (int) $pemeriksaan->balita?->posyandu_id === (int) $this->kaderLogin()->posyandu_id,
+            403,
+            'Data pemeriksaan ini bukan milik posyandu Anda.'
+        );
     }
 }

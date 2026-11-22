@@ -28,10 +28,10 @@ class LaporanSkdn extends Model
         return [
             'bulan' => 'integer',
             'tahun' => 'integer',
-            's'     => 'integer',
-            'k'     => 'integer',
-            'd'     => 'integer',
-            'n'     => 'integer',
+            's' => 'integer',
+            'k' => 'integer',
+            'd' => 'integer',
+            'n' => 'integer',
         ];
     }
 
@@ -51,7 +51,23 @@ class LaporanSkdn extends Model
 
     public function getPeriodeAttribute(): string
     {
-        return $this->nama_bulan . ' ' . $this->tahun;
+        return $this->nama_bulan.' '.$this->tahun;
+    }
+
+    /**
+     * Persentase D/S (partisipasi penimbangan), null jika S = 0.
+     */
+    public function persenDS(): ?float
+    {
+        return $this->s > 0 ? round($this->d / $this->s * 100, 1) : null;
+    }
+
+    /**
+     * Persentase N/D (balita naik berat badan), null jika D = 0.
+     */
+    public function persenND(): ?float
+    {
+        return $this->d > 0 ? round($this->n / $this->d * 100, 1) : null;
     }
 
     // ─── Relasi ──────────────────────────────────────────────────
@@ -117,4 +133,3 @@ class LaporanSkdn extends Model
         return $this->status === 'dikirim';
     }
 }
-

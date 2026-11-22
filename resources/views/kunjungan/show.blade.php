@@ -11,11 +11,7 @@
         </div>
 
         {{-- Flash messages --}}
-        @if (session('success'))
-            <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        @endif
+        {{-- Pesan flash ditampilkan oleh layout (layouts.app). --}}
 
         {{-- Informasi kunjungan --}}
         <div class="bg-white rounded-xl shadow-sm p-6 mb-6">

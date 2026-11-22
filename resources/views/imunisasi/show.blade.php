@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto">
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold text-gray-800">Detail Imunisasi</h1>
-        <a href="{{ route('imunisasi.index') }}"
+        <a href="{{ route(auth()->user()->isOrangTua() ? 'orang-tua.imunisasi.index' : 'imunisasi.index') }}"
            class="text-gray-600 hover:text-gray-800 text-sm font-medium">
             &larr; Kembali
         </a>
@@ -140,7 +140,7 @@
     </div>
 
     {{-- Tombol Catat Imunisasi --}}
-    @if (count($jadwalBerikut) > 0)
+    @if (count($jadwalBerikut) > 0 && ! auth()->user()->isOrangTua())
         <div class="mt-6 text-center">
             <a href="{{ route('imunisasi.create', ['balita_id' => $balita->id]) }}"
                class="inline-flex items-center px-6 py-3 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition">

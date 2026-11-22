@@ -32,7 +32,17 @@
         @enderror
     </div>
 
-    @if ($artikel)
+    @if ($artikel && ! auth()->user()->isAdmin())
+        {{-- Hanya admin yang mempublikasikan atau mengarsipkan; kader mempertahankan status saat ini. --}}
+        <input type="hidden" name="status" value="{{ $artikel->status }}">
+        <p class="text-sm text-slate-600">
+            Status: <span class="font-medium">{{ ucfirst($artikel->status) }}</span>.
+            Hanya admin yang dapat mempublikasikan atau mengarsipkan artikel.
+        </p>
+        @error('status')
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+        @enderror
+    @elseif ($artikel)
         <div>
             <label for="status" class="mb-1 block text-sm font-medium">Status</label>
             <select id="status" name="status"

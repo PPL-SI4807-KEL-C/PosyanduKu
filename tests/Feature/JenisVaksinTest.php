@@ -3,12 +3,30 @@
 namespace Tests\Feature;
 
 use App\Models\JenisVaksin;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class JenisVaksinTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Master jenis vaksin hanya dikelola admin yang login dan aktif.
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'aktif' => true]));
+    }
+
+    public function test_tamu_dan_kader_tidak_dapat_membuka_jenis_vaksin(): void
+    {
+        auth()->logout();
+        $this->get(route('vaksin.index'))->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create(['role' => 'kader', 'aktif' => true]));
+        $this->get(route('vaksin.index'))->assertForbidden();
+    }
 
     public function test_halaman_index_vaksin_dapat_diakses(): void
     {

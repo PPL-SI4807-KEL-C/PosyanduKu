@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateSkriningKpspRequest;
 use App\Models\Balita;
 use App\Models\Kader;
 use App\Models\SkriningKpsp;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ use Illuminate\View\View;
  *
  * Catatan: hasil skrining bukan diagnosis medis.
  *
- * TODO: Pasang middleware auth + role setelah autentikasi (FR-08) selesai.
+ * Kader hanya mengelola skrining balita di posyandunya; orang tua hanya anaknya.
  */
 class SkriningKpspController extends Controller
 {
@@ -32,8 +33,11 @@ class SkriningKpspController extends Controller
     {
         $balitaId = $request->integer('balita_id') ?: null;
 
+        $posyanduId = $this->kaderLogin()->posyandu_id;
+
         $query = SkriningKpsp::query()
             ->with(['balita', 'kader.user'])
+            ->whereHas('balita', fn ($q) => $q->where('posyandu_id', $posyanduId))
             ->orderByDesc('tanggal');
 
         if ($balitaId !== null) {
@@ -42,10 +46,7 @@ class SkriningKpspController extends Controller
 
         $skrining = $query->paginate(10)->withQueryString();
 
-        $balitaList = Balita::query()
-            ->where('status', 'aktif')
-            ->orderBy('nama')
-            ->get(['id', 'nama']);
+        $balitaList = $this->balitaPosyandu();
 
         return view('kader.skrining_kpsp.index', [
             'skrining' => $skrining,
@@ -59,20 +60,43 @@ class SkriningKpspController extends Controller
      */
     public function show(SkriningKpsp $skriningKpsp): View
     {
+        $this->pastikanPosyanduKader($skriningKpsp);
+
         return view('kader.skrining_kpsp.show', [
             'skrining' => $skriningKpsp->load(['balita', 'kader.user']),
         ]);
     }
 
-    public function create(): View
+    /**
+     * Riwayat skrining untuk orang tua (hanya anak sendiri), dengan catatan bukan diagnosis medis.
+     */
+    public function indexOrangTua(Request $request): View
     {
-        $balitaList = Balita::query()
-            ->where('status', 'aktif')
+        $anakList = Balita::query()
+            ->whereHas('orangTua', fn ($q) => $q->where('user_id', auth()->id()))
             ->orderBy('nama')
             ->get(['id', 'nama']);
 
+        $balitaTerpilih = $anakList->firstWhere('id', $request->integer('balita_id'));
+
+        $skrining = SkriningKpsp::query()
+            ->with('balita')
+            ->whereIn('balita_id', $balitaTerpilih ? [$balitaTerpilih->id] : $anakList->pluck('id'))
+            ->orderByDesc('tanggal')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('orang_tua.skrining_kpsp.index', [
+            'anakList' => $anakList,
+            'balitaTerpilih' => $balitaTerpilih,
+            'skrining' => $skrining,
+        ]);
+    }
+
+    public function create(): View
+    {
         return view('kader.skrining_kpsp.create', [
-            'balitaList' => $balitaList,
+            'balitaList' => $this->balitaPosyandu(),
             'kelompokUsia' => SkriningKpsp::KELOMPOK_USIA,
         ]);
     }
@@ -81,12 +105,9 @@ class SkriningKpspController extends Controller
     {
         $validated = $request->validated();
 
-        // kader_id: gunakan id=1 sampai autentikasi tersedia
-        $kader = Kader::first();
-
         $skrining = SkriningKpsp::create([
             ...$validated,
-            'kader_id' => $kader?->id ?? 1,
+            'kader_id' => $this->kaderLogin()->id,
             'hasil' => SkriningKpsp::hitungHasil((int) $validated['jumlah_ya']),
         ]);
 
@@ -99,20 +120,19 @@ class SkriningKpspController extends Controller
 
     public function edit(SkriningKpsp $skriningKpsp): View
     {
-        $balitaList = Balita::query()
-            ->where('status', 'aktif')
-            ->orderBy('nama')
-            ->get(['id', 'nama']);
+        $this->pastikanPosyanduKader($skriningKpsp);
 
         return view('kader.skrining_kpsp.edit', [
             'skrining' => $skriningKpsp->load('balita'),
-            'balitaList' => $balitaList,
+            'balitaList' => $this->balitaPosyandu(),
             'kelompokUsia' => SkriningKpsp::KELOMPOK_USIA,
         ]);
     }
 
     public function update(UpdateSkriningKpspRequest $request, SkriningKpsp $skriningKpsp): RedirectResponse
     {
+        $this->pastikanPosyanduKader($skriningKpsp);
+
         $validated = $request->validated();
 
         $skriningKpsp->update([
@@ -130,11 +150,51 @@ class SkriningKpspController extends Controller
      */
     public function destroy(SkriningKpsp $skriningKpsp): RedirectResponse
     {
+        $this->pastikanPosyanduKader($skriningKpsp);
+
         $balitaNama = $skriningKpsp->balita?->nama ?? 'balita';
         $skriningKpsp->delete();
 
         return redirect()
             ->route('kader.skrining-kpsp.index')
             ->with('sukses', "Data skrining KPSP {$balitaNama} berhasil dihapus.");
+    }
+
+    /**
+     * Profil kader milik user yang login; akun kader tanpa profil kader ditolak.
+     */
+    protected function kaderLogin(): Kader
+    {
+        $kader = auth()->user()->kader;
+
+        abort_if($kader === null, 403, 'Akun Anda belum terdaftar sebagai kader posyandu.');
+
+        return $kader;
+    }
+
+    /**
+     * Balita aktif di posyandu kader yang login.
+     *
+     * @return Collection<int, Balita>
+     */
+    protected function balitaPosyandu(): Collection
+    {
+        return Balita::query()
+            ->where('posyandu_id', $this->kaderLogin()->posyandu_id)
+            ->where('status', 'aktif')
+            ->orderBy('nama')
+            ->get(['id', 'nama']);
+    }
+
+    /**
+     * Tolak akses ke skrining balita dari posyandu lain.
+     */
+    protected function pastikanPosyanduKader(SkriningKpsp $skrining): void
+    {
+        abort_unless(
+            (int) $skrining->balita?->posyandu_id === (int) $this->kaderLogin()->posyandu_id,
+            403,
+            'Data skrining ini bukan milik posyandu Anda.'
+        );
     }
 }

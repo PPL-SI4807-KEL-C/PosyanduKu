@@ -8,13 +8,14 @@ use Tests\DuskTestCase;
 class ExampleTest extends DuskTestCase
 {
     /**
-     * A basic browser test example.
+     * Landing page publik dapat dibuka tanpa login.
      */
-    public function test_basic_example(): void
+    public function test_landing_page_dapat_dibuka(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/')
-                ->assertSee("Let's get started");
+                ->assertSee('Selamat Datang di')
+                ->assertSee('PosyanduKu');
         });
     }
 }

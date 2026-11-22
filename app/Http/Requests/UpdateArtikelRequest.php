@@ -30,8 +30,22 @@ class UpdateArtikelRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'isi' => ['required', 'string'],
             'kategori' => ['required', Rule::in(Artikel::KATEGORI_LIST)],
-            'status' => ['required', Rule::in([Artikel::STATUS_DRAFT, Artikel::STATUS_TERBIT, Artikel::STATUS_ARSIP])],
+            'status' => ['required', Rule::in($this->statusYangBoleh())],
         ];
+    }
+
+    /**
+     * Admin boleh mempublikasikan atau mengarsipkan; kader hanya mempertahankan status saat ini.
+     *
+     * @return list<string>
+     */
+    private function statusYangBoleh(): array
+    {
+        if ($this->user()?->isAdmin()) {
+            return [Artikel::STATUS_DRAFT, Artikel::STATUS_TERBIT, Artikel::STATUS_ARSIP];
+        }
+
+        return [$this->route('artikel')->status];
     }
 
     /**
@@ -45,7 +59,9 @@ class UpdateArtikelRequest extends FormRequest
             'kategori.required' => 'Kategori artikel wajib dipilih.',
             'kategori.in' => 'Kategori yang dipilih tidak valid.',
             'status.required' => 'Status artikel wajib dipilih.',
-            'status.in' => 'Status yang dipilih tidak valid.',
+            'status.in' => $this->user()?->isAdmin()
+                ? 'Status yang dipilih tidak valid.'
+                : 'Hanya admin yang dapat mempublikasikan atau mengarsipkan artikel.',
         ];
     }
 }

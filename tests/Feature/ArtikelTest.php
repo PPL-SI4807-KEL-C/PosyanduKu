@@ -44,6 +44,7 @@ class ArtikelTest extends TestCase
             'judul' => 'Cara Menjaga Kesehatan Balita',
             'kategori' => 'gizi',
             'status' => Artikel::STATUS_DRAFT,
+            'penulis_id' => auth()->id(),
         ]);
     }
 
@@ -229,6 +230,26 @@ class ArtikelTest extends TestCase
             ])->assertRedirect(route('kader.artikel.index'));
 
         $this->assertSame(Artikel::STATUS_ARSIP, $artikel->refresh()->status);
+    }
+
+    public function test_kader_tidak_dapat_mempublikasikan_atau_mengarsipkan_artikel(): void
+    {
+        $artikel = Artikel::factory()->create(['status' => Artikel::STATUS_DRAFT]);
+
+        foreach ([Artikel::STATUS_TERBIT, Artikel::STATUS_ARSIP] as $status) {
+            $this->put(route('kader.artikel.update', $artikel), [
+                'judul' => $artikel->judul,
+                'isi' => $artikel->isi,
+                'kategori' => $artikel->kategori,
+                'status' => $status,
+            ])->assertSessionHasErrors('status');
+        }
+
+        $this->assertSame(Artikel::STATUS_DRAFT, $artikel->refresh()->status);
+
+        $this->get(route('kader.artikel.edit', $artikel))
+            ->assertOk()
+            ->assertSee('Hanya admin yang dapat mempublikasikan atau mengarsipkan artikel.');
     }
 
     public function test_status_yang_tidak_valid_ditolak_saat_ubah(): void
