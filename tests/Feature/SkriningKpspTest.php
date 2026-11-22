@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\SkriningKpsp;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -22,6 +23,10 @@ class SkriningKpspTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+
+        // Halaman KPSP hanya untuk kader yang login dan aktif. Akun ini sengaja tanpa
+        // baris kader agar kader_id yang tercatat tetap milik kader buatan test.
+        $this->actingAs(User::factory()->create(['role' => 'kader', 'aktif' => true]));
     }
 
     // -----------------------------------------------------------------------

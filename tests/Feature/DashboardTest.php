@@ -26,10 +26,7 @@ class DashboardTest extends TestCase
 
     private function pengguna(string $role): User
     {
-        $user = User::factory()->create();
-        $user->forceFill(['role' => $role])->save();
-
-        return $user;
+        return User::factory()->create(['role' => $role, 'aktif' => true]);
     }
 
     /**
@@ -123,7 +120,8 @@ class DashboardTest extends TestCase
         $this->pemeriksaan($balitaA, $kaderId, '2026-10-01', 'Gizi buruk', true, now()->toDateTimeString());
         $this->pemeriksaan($balitaB, $kaderId, '2026-10-01', 'Gizi kurang', true);
 
-        $ringkasan = $this->get(route('dashboard'))->assertOk()->viewData('ringkasan');
+        $ringkasan = $this->actingAs($this->pengguna(Navigasi::ROLE_ADMIN))
+            ->get(route('dashboard'))->assertOk()->viewData('ringkasan');
 
         $this->assertSame(2, $ringkasan['jumlah_balita_diperiksa']);
         $this->assertSame(1, $ringkasan['jumlah_berisiko_stunting']);
@@ -141,7 +139,8 @@ class DashboardTest extends TestCase
         $this->jadwal($posyandu, today()->subDay(), 'Kegiatan kemarin');
         $this->jadwal($posyandu, today()->addDays(2), 'Kegiatan batal', 'dibatalkan');
 
-        $jadwal = $this->get(route('dashboard'))->assertOk()->viewData('ringkasan')['jadwal_terdekat'];
+        $jadwal = $this->actingAs($this->pengguna(Navigasi::ROLE_ADMIN))
+            ->get(route('dashboard'))->assertOk()->viewData('ringkasan')['jadwal_terdekat'];
 
         $this->assertSame(['Penimbangan', 'Imunisasi'], array_column($jadwal, 'kegiatan'));
     }
