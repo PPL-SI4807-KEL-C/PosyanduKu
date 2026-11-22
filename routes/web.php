@@ -74,6 +74,8 @@ Route::middleware(['auth', 'role:admin,kader'])->group(function () {
         ->name('skdn.verifikasi');
     Route::patch('/skdn/{laporan_skdn}/kembalikan', [LaporanSkdnController::class, 'kembalikan'])
         ->name('skdn.kembalikan');
+    Route::get('/skdn/{laporan_skdn}/pdf', [LaporanSkdnController::class, 'unduhPdf'])
+        ->name('skdn.pdf');
 
     Route::resource('kunjungan', KunjunganRumahController::class)
         ->parameter('kunjungan', 'kunjungan');

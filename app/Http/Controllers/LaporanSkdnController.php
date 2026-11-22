@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LaporanSkdnRequest;
+use App\Models\Kader;
 use App\Models\LaporanSkdn;
-use App\Models\Posyandu;
+use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class LaporanSkdnController extends Controller
@@ -24,8 +27,7 @@ class LaporanSkdnController extends Controller
             ->orderByDesc('bulan');
 
         if ($user->isKader()) {
-            $kader = $user->kader;
-            $query->where('posyandu_id', $kader->posyandu_id);
+            $query->where('posyandu_id', $this->kaderLogin($user)->posyandu_id);
         }
 
         // Filter status (opsional)
@@ -43,11 +45,10 @@ class LaporanSkdnController extends Controller
      */
     public function create(Request $request): View
     {
-        $user = $request->user();
-        $kader = $user->kader;
+        $kader = $this->kaderLogin($request->user());
 
         return view('skdn.create', [
-            'posyandu'  => $kader->posyandu,
+            'posyandu' => $kader->posyandu,
             'namaBulan' => LaporanSkdn::NAMA_BULAN,
         ]);
     }
@@ -57,8 +58,7 @@ class LaporanSkdnController extends Controller
      */
     public function store(LaporanSkdnRequest $request): RedirectResponse
     {
-        $user  = $request->user();
-        $kader = $user->kader;
+        $kader = $this->kaderLogin($request->user());
 
         // Cek apakah laporan untuk bulan & tahun tersebut sudah ada
         $exists = LaporanSkdn::where('posyandu_id', $kader->posyandu_id)
@@ -74,14 +74,14 @@ class LaporanSkdnController extends Controller
 
         LaporanSkdn::create([
             'posyandu_id' => $kader->posyandu_id,
-            'kader_id'    => $kader->id,
-            'bulan'       => $request->bulan,
-            'tahun'       => $request->tahun,
-            's'           => $request->s,
-            'k'           => $request->k,
-            'd'           => $request->d,
-            'n'           => $request->n,
-            'status'      => 'draft',
+            'kader_id' => $kader->id,
+            'bulan' => $request->bulan,
+            'tahun' => $request->tahun,
+            's' => $request->s,
+            'k' => $request->k,
+            'd' => $request->d,
+            'n' => $request->n,
+            'status' => 'draft',
         ]);
 
         return redirect()->route('skdn.index')
@@ -105,6 +105,7 @@ class LaporanSkdnController extends Controller
      */
     public function edit(Request $request, LaporanSkdn $laporan_skdn): View|RedirectResponse
     {
+        $this->kaderLogin($request->user());
         $this->authorizeAccess($request->user(), $laporan_skdn);
 
         if (! $laporan_skdn->bisaDiedit()) {
@@ -113,7 +114,7 @@ class LaporanSkdnController extends Controller
         }
 
         return view('skdn.edit', [
-            'laporan'   => $laporan_skdn,
+            'laporan' => $laporan_skdn,
             'namaBulan' => LaporanSkdn::NAMA_BULAN,
         ]);
     }
@@ -123,6 +124,7 @@ class LaporanSkdnController extends Controller
      */
     public function update(LaporanSkdnRequest $request, LaporanSkdn $laporan_skdn): RedirectResponse
     {
+        $this->kaderLogin($request->user());
         $this->authorizeAccess($request->user(), $laporan_skdn);
 
         if (! $laporan_skdn->bisaDiedit()) {
@@ -144,12 +146,12 @@ class LaporanSkdnController extends Controller
         }
 
         $laporan_skdn->update([
-            'bulan'  => $request->bulan,
-            'tahun'  => $request->tahun,
-            's'      => $request->s,
-            'k'      => $request->k,
-            'd'      => $request->d,
-            'n'      => $request->n,
+            'bulan' => $request->bulan,
+            'tahun' => $request->tahun,
+            's' => $request->s,
+            'k' => $request->k,
+            'd' => $request->d,
+            'n' => $request->n,
             'status' => 'draft', // Reset ke draft setelah diedit
         ]);
 
@@ -162,6 +164,7 @@ class LaporanSkdnController extends Controller
      */
     public function destroy(Request $request, LaporanSkdn $laporan_skdn): RedirectResponse
     {
+        $this->kaderLogin($request->user());
         $this->authorizeAccess($request->user(), $laporan_skdn);
 
         if (! $laporan_skdn->isDraft()) {
@@ -182,6 +185,7 @@ class LaporanSkdnController extends Controller
      */
     public function kirim(Request $request, LaporanSkdn $laporan_skdn): RedirectResponse
     {
+        $this->kaderLogin($request->user());
         $this->authorizeAccess($request->user(), $laporan_skdn);
 
         if (! $laporan_skdn->bisaDikirim()) {
@@ -200,15 +204,17 @@ class LaporanSkdnController extends Controller
      */
     public function verifikasi(Request $request, LaporanSkdn $laporan_skdn): RedirectResponse
     {
+        abort_unless($request->user()->isAdmin(), 403, 'Hanya admin yang dapat memverifikasi laporan.');
+
         if (! $laporan_skdn->bisaDiverifikasi()) {
             return redirect()->route('skdn.show', $laporan_skdn)
                 ->with('error', 'Laporan tidak dapat diverifikasi.');
         }
 
         $laporan_skdn->update([
-            'status'            => 'diverifikasi',
+            'status' => 'diverifikasi',
             'diverifikasi_oleh' => $request->user()->id,
-            'catatan_admin'     => $request->catatan_admin,
+            'catatan_admin' => $request->catatan_admin,
         ]);
 
         return redirect()->route('skdn.show', $laporan_skdn)
@@ -220,6 +226,8 @@ class LaporanSkdnController extends Controller
      */
     public function kembalikan(Request $request, LaporanSkdn $laporan_skdn): RedirectResponse
     {
+        abort_unless($request->user()->isAdmin(), 403, 'Hanya admin yang dapat mengembalikan laporan.');
+
         $request->validate([
             'catatan_admin' => ['required', 'string', 'max:1000'],
         ], [
@@ -232,28 +240,56 @@ class LaporanSkdnController extends Controller
         }
 
         $laporan_skdn->update([
-            'status'            => 'dikembalikan',
+            'status' => 'dikembalikan',
             'diverifikasi_oleh' => $request->user()->id,
-            'catatan_admin'     => $request->catatan_admin,
+            'catatan_admin' => $request->catatan_admin,
         ]);
 
         return redirect()->route('skdn.show', $laporan_skdn)
             ->with('success', 'Laporan SKDN dikembalikan ke kader.');
     }
 
+    /**
+     * Unduh laporan terverifikasi dalam format PDF.
+     */
+    public function unduhPdf(Request $request, LaporanSkdn $laporan_skdn): Response|RedirectResponse
+    {
+        $this->authorizeAccess($request->user(), $laporan_skdn);
+
+        if (! $laporan_skdn->isDiverifikasi()) {
+            return redirect()->route('skdn.show', $laporan_skdn)
+                ->with('error', 'Hanya laporan yang sudah diverifikasi yang dapat diunduh dalam PDF.');
+        }
+
+        $laporan_skdn->load(['posyandu', 'kader.user', 'verifikator']);
+
+        $namaFile = sprintf('laporan-skdn-%s-%d-%02d.pdf', str($laporan_skdn->posyandu->nama)->slug(), $laporan_skdn->tahun, $laporan_skdn->bulan);
+
+        return Pdf::loadView('skdn.pdf', ['laporan' => $laporan_skdn])->download($namaFile);
+    }
+
     // ─── Helper ──────────────────────────────────────────────────
+
+    /**
+     * Profil kader milik user yang login; selain kader (atau kader tanpa profil) ditolak.
+     */
+    private function kaderLogin(User $user): Kader
+    {
+        abort_unless($user->isKader() && $user->kader !== null, 403, 'Hanya kader posyandu yang dapat mengelola laporan SKDN.');
+
+        return $user->kader;
+    }
 
     /**
      * Pastikan kader hanya bisa mengakses laporan posyandunya.
      */
-    private function authorizeAccess($user, LaporanSkdn $laporan): void
+    private function authorizeAccess(User $user, LaporanSkdn $laporan): void
     {
         if ($user->isKader()) {
             $kader = $user->kader;
-            if (! $kader || $laporan->posyandu_id !== $kader->posyandu_id) {
+            if (! $kader || (int) $laporan->posyandu_id !== (int) $kader->posyandu_id) {
                 abort(403, 'Anda tidak memiliki akses ke laporan ini.');
             }
         }
     }
 }
-

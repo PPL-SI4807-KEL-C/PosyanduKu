@@ -11,14 +11,14 @@
         </div>
 
         {{-- Flash messages --}}
-        @if (session('success'))
-            <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-                {{ session('error') }}
+        {{-- Pesan flash ditampilkan oleh layout (layouts.app). --}}
+
+        @if ($laporan->isDiverifikasi())
+            <div class="mb-6">
+                <a href="{{ route('skdn.pdf', $laporan) }}"
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700">
+                    Unduh PDF
+                </a>
             </div>
         @endif
 
