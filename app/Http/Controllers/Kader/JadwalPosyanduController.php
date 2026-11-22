@@ -116,6 +116,8 @@ class JadwalPosyanduController extends Controller
      */
     public function show(JadwalPosyandu $jadwal): View
     {
+        $this->pastikanPosyanduKader($jadwal);
+
         return view('kader.jadwal.show', [
             'jadwal' => $jadwal->load('posyandu'),
         ]);
@@ -126,6 +128,8 @@ class JadwalPosyanduController extends Controller
      */
     public function edit(JadwalPosyandu $jadwal): View|RedirectResponse
     {
+        $this->pastikanPosyanduKader($jadwal);
+
         if (! $jadwal->isBisaDiedit()) {
             return redirect()
                 ->route('kader.jadwal.index')
@@ -143,6 +147,8 @@ class JadwalPosyanduController extends Controller
      */
     public function update(UpdateJadwalPosyanduRequest $request, JadwalPosyandu $jadwal): RedirectResponse
     {
+        $this->pastikanPosyanduKader($jadwal);
+
         if (! $jadwal->isBisaDiedit()) {
             return redirect()
                 ->route('kader.jadwal.index')
@@ -163,6 +169,8 @@ class JadwalPosyanduController extends Controller
      */
     public function destroy(JadwalPosyandu $jadwal): RedirectResponse
     {
+        $this->pastikanPosyanduKader($jadwal);
+
         $tanggalFormat = $jadwal->tanggal->translatedFormat('d F Y');
 
         // Jika jadwal sudah memiliki relasi data anak (RSVP atau daftar hadir), tandai dibatalkan
@@ -185,23 +193,27 @@ class JadwalPosyanduController extends Controller
     }
 
     /**
-     * Ambil posyandu_id milik kader yang sedang login.
-     * Menggunakan fallback ke data kader pertama jika belum dalam sesi login autentikasi.
+     * Ambil posyandu_id milik kader yang sedang login; akun kader tanpa profil kader ditolak.
      */
     protected function getPosyanduKaderId(): int
     {
-        if (auth()->check()) {
-            $user = auth()->user();
+        $kader = Kader::where('user_id', auth()->id())->first();
 
-            $kader = Kader::where('user_id', $user->id)->first();
-            if ($kader && $kader->posyandu_id) {
-                return (int) $kader->posyandu_id;
-            }
-        }
+        abort_if($kader === null, 403, 'Akun Anda belum terdaftar sebagai kader posyandu.');
 
-        $kader = Kader::first();
+        return (int) $kader->posyandu_id;
+    }
 
-        return (int) ($kader?->posyandu_id ?? Posyandu::first()?->id ?? 1);
+    /**
+     * Tolak akses ke jadwal milik posyandu lain.
+     */
+    protected function pastikanPosyanduKader(JadwalPosyandu $jadwal): void
+    {
+        abort_unless(
+            (int) $jadwal->posyandu_id === $this->getPosyanduKaderId(),
+            403,
+            'Jadwal ini bukan milik posyandu Anda.'
+        );
     }
 
     /**
@@ -209,17 +221,9 @@ class JadwalPosyanduController extends Controller
      */
     protected function getPosyanduOrangTuaId(): int
     {
-        if (auth()->check()) {
-            $user = auth()->user();
+        // Orang tua tanpa profil tidak melihat jadwal posyandu mana pun (0 = tidak ada).
+        $posyanduId = DB::table('orang_tua')->where('user_id', auth()->id())->value('posyandu_id');
 
-            $posyanduId = DB::table('orang_tua')->where('user_id', $user->id)->value('posyandu_id');
-            if ($posyanduId) {
-                return (int) $posyanduId;
-            }
-        }
-
-        $posyanduId = DB::table('orang_tua')->value('posyandu_id');
-
-        return (int) ($posyanduId ?? Posyandu::first()?->id ?? 1);
+        return (int) ($posyanduId ?? 0);
     }
 }
