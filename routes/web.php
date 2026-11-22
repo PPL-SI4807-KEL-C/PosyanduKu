@@ -143,4 +143,7 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
 
     // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
     Route::resource('rsvp', RsvpController::class)->except('show');
+
+    // PBI-20 Riwayat skrining KPSP anak sendiri (PSKC-20)
+    Route::get('skrining-kpsp', [SkriningKpspController::class, 'indexOrangTua'])->name('skrining-kpsp.index');
 });
