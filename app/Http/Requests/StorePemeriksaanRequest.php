@@ -4,11 +4,12 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePemeriksaanRequest extends FormRequest
 {
     /**
-     * Pembatasan role kader dipasang di route setelah autentikasi (FR-08) tersedia.
+     * Pembatasan role kader dipasang di route (middleware role:kader).
      */
     public function authorize(): bool
     {
@@ -21,7 +22,8 @@ class StorePemeriksaanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'balita_id' => ['required', 'exists:balita,id'],
+            // Kader hanya boleh mencatat balita di posyandunya sendiri.
+            'balita_id' => ['required', Rule::exists('balita', 'id')->where('posyandu_id', $this->user()?->kader?->posyandu_id)],
             'tanggal' => ['required', 'date', 'before_or_equal:today'],
             'berat' => ['required', 'numeric', 'min:0.1', 'max:50'],
             'tinggi' => ['required', 'numeric', 'min:1', 'max:200'],
@@ -36,7 +38,7 @@ class StorePemeriksaanRequest extends FormRequest
     {
         return [
             'balita_id.required' => 'Balita wajib dipilih.',
-            'balita_id.exists' => 'Balita yang dipilih tidak ditemukan.',
+            'balita_id.exists' => 'Balita yang dipilih tidak ditemukan di posyandu Anda.',
             'tanggal.required' => 'Tanggal pemeriksaan wajib diisi.',
             'tanggal.before_or_equal' => 'Tanggal pemeriksaan tidak boleh di masa depan.',
             'berat.required' => 'Berat badan wajib diisi.',
