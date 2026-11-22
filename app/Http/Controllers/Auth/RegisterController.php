@@ -61,7 +61,9 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect('/dashboard');
+        return redirect()
+            ->route('orang-tua.jadwal.index')
+            ->with('sukses', 'Pendaftaran berhasil. Akun Anda menunggu verifikasi kader posyandu.');
     }
 }
 

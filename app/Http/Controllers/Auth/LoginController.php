@@ -43,6 +43,10 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        if ($user->isOrangTua()) {
+            return redirect()->route('orang-tua.jadwal.index');
+        }
+
         return redirect()->intended('/dashboard');
     }
 

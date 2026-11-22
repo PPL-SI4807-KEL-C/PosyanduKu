@@ -49,6 +49,16 @@ Route::resource('vaksin', JenisVaksinController::class);
 Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
 Route::resource('imunisasi', ImunisasiController::class);
 
+// PBI-19 Kelola artikel oleh admin/kader, dan baca artikel terbit oleh semua role.
+Route::name('kader.')->middleware(['auth', 'role:admin,kader'])->group(function () {
+    Route::resource('artikel', ArtikelController::class)->except('show');
+});
+
+Route::middleware(['auth', 'role:admin,kader,orang_tua'])->group(function () {
+    Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('kader.artikel.publik');
+    Route::get('artikel/{artikel}', [ArtikelController::class, 'show'])->name('kader.artikel.show');
+});
+
 // ─── PSKC-16 & PSKC-17 (Routes global untuk admin & kader) ──
 Route::middleware(['auth', 'role:admin,kader'])->group(function () {
     Route::resource('skdn', LaporanSkdnController::class)
@@ -109,10 +119,6 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
     // PBI-17 Kelola Kunjungan Rumah (Kader)
     Route::resource('kunjungan', KunjunganRumahController::class)
         ->parameter('kunjungan', 'kunjungan');
-
-    // PBI-19 Kelola Artikel Edukasi (PSKC-19)
-    Route::get('artikel/publik', [ArtikelController::class, 'daftarPublik'])->name('artikel.publik');
-    Route::resource('artikel', ArtikelController::class);
 
     // PBI-20 Kelola Skrining Perkembangan Anak / KPSP (PSKC-20)
     Route::resource('skrining-kpsp', SkriningKpspController::class)->parameters(['skrining-kpsp' => 'skriningKpsp']);
