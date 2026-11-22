@@ -11,6 +11,7 @@ use App\Http\Controllers\ImunisasiController;
 use App\Http\Controllers\JenisVaksinController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\BalitaController as KaderBalitaController;
+use App\Http\Controllers\Kader\DataKelahiranController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\OrangTuaController;
 use App\Http\Controllers\Kader\PemeriksaanController;
@@ -110,6 +111,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
 
     // PBI-05 Kelola Data Balita (PSKC-5)
     Route::resource('balita', KaderBalitaController::class)->parameters(['balita' => 'balita']);
+
+    // PBI-06 Kelola Data Kelahiran (PSKC-6)
+    Route::resource('kelahiran', DataKelahiranController::class)->parameters(['kelahiran' => 'kelahiran'])->except(['show']);
 
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
