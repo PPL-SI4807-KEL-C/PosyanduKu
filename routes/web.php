@@ -10,6 +10,7 @@ use App\Http\Controllers\FiturSegeraController;
 use App\Http\Controllers\ImunisasiController;
 use App\Http\Controllers\JenisVaksinController;
 use App\Http\Controllers\Kader\ArtikelController;
+use App\Http\Controllers\Kader\BalitaController as KaderBalitaController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\OrangTuaController;
 use App\Http\Controllers\Kader\PemeriksaanController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
+use App\Http\Controllers\OrangTua\BalitaController as OrangTuaBalitaController;
 use App\Http\Controllers\OrangTua\ProfilController;
 use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
@@ -106,6 +108,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
     Route::patch('orang-tua/{orang_tua}/verifikasi', [OrangTuaController::class, 'verifikasi'])->name('orang-tua.verifikasi');
     Route::patch('orang-tua/{orang_tua}/tolak', [OrangTuaController::class, 'tolak'])->name('orang-tua.tolak');
 
+    // PBI-05 Kelola Data Balita (PSKC-5)
+    Route::resource('balita', KaderBalitaController::class)->parameters(['balita' => 'balita']);
+
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
 
@@ -136,6 +141,10 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
     // PBI-04 Kelola Profil Orang Tua/Wali (PSKC-4)
     Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
+
+    // PBI-05 Lihat Data Balita Anak Sendiri (PSKC-5)
+    Route::get('balita', [OrangTuaBalitaController::class, 'index'])->name('balita.index');
+    Route::get('balita/{balita}', [OrangTuaBalitaController::class, 'show'])->name('balita.show');
 
     // PBI-08 Riwayat pertumbuhan dan grafik anak
     Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');

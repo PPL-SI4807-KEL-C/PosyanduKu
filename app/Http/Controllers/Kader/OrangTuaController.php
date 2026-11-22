@@ -147,6 +147,6 @@ class OrangTuaController extends Controller
     private function pastikanSatuPosyandu(Request $request, OrangTua $orangTua): void
     {
         $kader = $this->kaderAktif($request);
-        abort_if($orangTua->posyandu_id !== $kader->posyandu_id, 403, 'Anda tidak berhak mengakses data orang tua posyandu lain.');
+        abort_if((int) $orangTua->posyandu_id !== (int) $kader->posyandu_id, 403, 'Anda tidak berhak mengakses data orang tua posyandu lain.');
     }
 }
