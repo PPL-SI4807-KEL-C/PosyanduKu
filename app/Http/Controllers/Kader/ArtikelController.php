@@ -85,10 +85,9 @@ class ArtikelController extends Controller
 
     public function store(StoreArtikelRequest $request): RedirectResponse
     {
-        // penulis_id: gunakan dummy id=1 sampai autentikasi tersedia
         $artikel = Artikel::create([
             ...$request->validated(),
-            'penulis_id' => 1,
+            'penulis_id' => $request->user()->id,
             'status' => Artikel::STATUS_DRAFT,
         ]);
 

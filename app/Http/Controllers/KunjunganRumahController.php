@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\KunjunganRumahRequest;
 use App\Models\Balita;
+use App\Models\Kader;
 use App\Models\KunjunganRumah;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,17 +20,22 @@ class KunjunganRumahController extends Controller
      */
     public function index(Request $request): View
     {
-        $user  = $request->user();
+        $user = $request->user();
         $query = KunjunganRumah::with(['balita', 'kader.user'])
             ->orderByDesc('tanggal');
 
         if ($user->isKader()) {
-            $query->where('kader_id', $user->kader->id);
+            $query->where('kader_id', $this->kaderLogin($user)->id);
         }
 
         // Filter tujuan
         if ($request->filled('tujuan')) {
             $query->where('tujuan', $request->tujuan);
+        }
+
+        // Riwayat kunjungan per balita
+        if ($request->filled('balita_id')) {
+            $query->where('balita_id', $request->integer('balita_id'));
         }
 
         $kunjunganList = $query->paginate(10)->withQueryString();
@@ -41,8 +48,7 @@ class KunjunganRumahController extends Controller
      */
     public function create(Request $request): View
     {
-        $user  = $request->user();
-        $kader = $user->kader;
+        $kader = $this->kaderLogin($request->user());
 
         // Balita di posyandu kader, yang aktif
         $balitaList = Balita::where('posyandu_id', $kader->posyandu_id)
@@ -51,8 +57,8 @@ class KunjunganRumahController extends Controller
             ->get(['id', 'nama', 'tgl_lahir']);
 
         return view('kunjungan.create', [
-            'balitaList'   => $balitaList,
-            'tujuanLabel'  => KunjunganRumah::TUJUAN_LABEL,
+            'balitaList' => $balitaList,
+            'tujuanLabel' => KunjunganRumah::TUJUAN_LABEL,
         ]);
     }
 
@@ -61,8 +67,7 @@ class KunjunganRumahController extends Controller
      */
     public function store(KunjunganRumahRequest $request): RedirectResponse
     {
-        $user  = $request->user();
-        $kader = $user->kader;
+        $kader = $this->kaderLogin($request->user());
 
         // Pastikan balita milik posyandu kader
         $balita = Balita::where('id', $request->balita_id)
@@ -71,10 +76,10 @@ class KunjunganRumahController extends Controller
 
         KunjunganRumah::create([
             'balita_id' => $balita->id,
-            'kader_id'  => $kader->id,
-            'tanggal'   => $request->tanggal,
-            'tujuan'    => $request->tujuan,
-            'hasil'     => $request->hasil,
+            'kader_id' => $kader->id,
+            'tanggal' => $request->tanggal,
+            'tujuan' => $request->tujuan,
+            'hasil' => $request->hasil,
         ]);
 
         return redirect()->route('kunjungan.index')
@@ -108,9 +113,9 @@ class KunjunganRumahController extends Controller
             ->get(['id', 'nama', 'tgl_lahir']);
 
         return view('kunjungan.edit', [
-            'kunjungan'    => $kunjungan,
-            'balitaList'   => $balitaList,
-            'tujuanLabel'  => KunjunganRumah::TUJUAN_LABEL,
+            'kunjungan' => $kunjungan,
+            'balitaList' => $balitaList,
+            'tujuanLabel' => KunjunganRumah::TUJUAN_LABEL,
         ]);
     }
 
@@ -130,9 +135,9 @@ class KunjunganRumahController extends Controller
 
         $kunjungan->update([
             'balita_id' => $balita->id,
-            'tanggal'   => $request->tanggal,
-            'tujuan'    => $request->tujuan,
-            'hasil'     => $request->hasil,
+            'tanggal' => $request->tanggal,
+            'tujuan' => $request->tujuan,
+            'hasil' => $request->hasil,
         ]);
 
         return redirect()->route('kunjungan.show', $kunjungan)
@@ -154,20 +159,27 @@ class KunjunganRumahController extends Controller
 
     // ─── Helpers ─────────────────────────────────────────────────
 
-    private function authorizeAccess($user, KunjunganRumah $kunjungan): void
+    /**
+     * Profil kader milik user yang login; selain kader (atau kader tanpa profil) ditolak.
+     */
+    private function kaderLogin(User $user): Kader
     {
-        if ($user->isKader()) {
-            if ($kunjungan->kader_id !== $user->kader->id) {
-                abort(403, 'Anda tidak memiliki akses ke data kunjungan ini.');
-            }
+        abort_unless($user->isKader() && $user->kader !== null, 403, 'Hanya kader posyandu yang dapat mencatat kunjungan rumah.');
+
+        return $user->kader;
+    }
+
+    private function authorizeAccess(User $user, KunjunganRumah $kunjungan): void
+    {
+        if ($user->isKader() && (int) $kunjungan->kader_id !== (int) $this->kaderLogin($user)->id) {
+            abort(403, 'Anda tidak memiliki akses ke data kunjungan ini.');
         }
     }
 
-    private function authorizeKaderOwner($user, KunjunganRumah $kunjungan): void
+    private function authorizeKaderOwner(User $user, KunjunganRumah $kunjungan): void
     {
-        if (! $user->isKader() || $kunjungan->kader_id !== $user->kader->id) {
+        if ((int) $kunjungan->kader_id !== (int) $this->kaderLogin($user)->id) {
             abort(403, 'Hanya kader yang mencatat kunjungan ini yang dapat mengubahnya.');
         }
     }
 }
-

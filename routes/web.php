@@ -49,10 +49,15 @@ Route::get('/dashboard', DashboardController::class)
 // Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
 Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
-// Rute umum PBI-10 dan PBI-11 (kompatibel langsung dengan view & test)
-Route::resource('vaksin', JenisVaksinController::class);
-Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
-Route::resource('imunisasi', ImunisasiController::class);
+// Rute umum PBI-10 dan PBI-11 (dipakai view & test). Wajib login sesuai role (NFR-02).
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('vaksin', JenisVaksinController::class);
+    Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
+});
+
+Route::middleware(['auth', 'role:kader'])->group(function () {
+    Route::resource('imunisasi', ImunisasiController::class);
+});
 
 // PBI-19 Kelola artikel oleh admin/kader, dan baca artikel terbit oleh semua role.
 Route::name('kader.')->middleware(['auth', 'role:admin,kader'])->group(function () {
@@ -74,6 +79,8 @@ Route::middleware(['auth', 'role:admin,kader'])->group(function () {
         ->name('skdn.verifikasi');
     Route::patch('/skdn/{laporan_skdn}/kembalikan', [LaporanSkdnController::class, 'kembalikan'])
         ->name('skdn.kembalikan');
+    Route::get('/skdn/{laporan_skdn}/pdf', [LaporanSkdnController::class, 'unduhPdf'])
+        ->name('skdn.pdf');
 
     Route::resource('kunjungan', KunjunganRumahController::class)
         ->parameter('kunjungan', 'kunjungan');
@@ -162,4 +169,7 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
 
     // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
     Route::resource('rsvp', RsvpController::class)->except('show');
+
+    // PBI-20 Riwayat skrining KPSP anak sendiri (PSKC-20)
+    Route::get('skrining-kpsp', [SkriningKpspController::class, 'indexOrangTua'])->name('skrining-kpsp.index');
 });
