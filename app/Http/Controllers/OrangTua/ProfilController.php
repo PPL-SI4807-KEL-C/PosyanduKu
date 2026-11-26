@@ -42,7 +42,7 @@ class ProfilController extends Controller
         });
 
         return redirect()
-            ->route('orangtua.profil.edit')
+            ->route('orang-tua.profil.edit')
             ->with('sukses', 'Profil dan kontak Anda berhasil diperbarui.');
     }
 
