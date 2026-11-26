@@ -19,7 +19,7 @@ class ProfilController extends Controller
     {
         $orangTua = $this->profilOrangTua($request);
 
-        return view('orangtua.profil.edit', [
+        return view('orang_tua.profil.edit', [
             'orangTua' => $orangTua->load(['user', 'posyandu']),
         ]);
     }
