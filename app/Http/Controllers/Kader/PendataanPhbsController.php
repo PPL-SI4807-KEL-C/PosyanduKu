@@ -128,7 +128,7 @@ class PendataanPhbsController extends Controller
     }
 
     /** @param array<string, mixed> $validated
-     *  @return array<string, mixed>
+     * @return array<string, mixed>
      */
     protected function dataIndikator(array $validated): array
     {
