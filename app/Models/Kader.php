@@ -78,6 +78,12 @@ class Kader extends Model
         return $this->hasMany(Imunisasi::class);
     }
 
+    /** @return HasMany<Suplementasi, $this> */
+    public function suplementasi(): HasMany
+    {
+        return $this->hasMany(Suplementasi::class);
+    }
+
     public function isAktif(): bool
     {
         return (bool) $this->user?->aktif;

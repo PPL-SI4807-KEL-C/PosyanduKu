@@ -18,6 +18,7 @@ use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\PendataanPhbsController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\Kader\SuplementasiController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
 use App\Http\Controllers\OrangTua\BalitaController as OrangTuaBalitaController;
@@ -138,6 +139,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
     // PBI-11 Kelola Catatan Imunisasi (PSKC-11) untuk menu Navigasi Kader
     Route::resource('imunisasi', ImunisasiController::class);
 
+    // PBI-12 Kelola Vitamin A dan Obat Cacing (PSKC-12)
+    Route::resource('suplementasi', SuplementasiController::class);
+
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
     Route::resource('jadwal', JadwalPosyanduController::class);
 
@@ -180,6 +184,9 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
     // PBI-11 Riwayat Imunisasi Anak untuk menu Navigasi Ortu
     Route::get('imunisasi', [ImunisasiController::class, 'index'])->name('imunisasi.index');
     Route::get('imunisasi/{imunisasi}', [ImunisasiController::class, 'show'])->name('imunisasi.show');
+
+    // PBI-12 Riwayat Vitamin A dan Obat Cacing Anak
+    Route::get('suplementasi', [SuplementasiController::class, 'indexOrangTua'])->name('suplementasi.index');
 
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
     Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');

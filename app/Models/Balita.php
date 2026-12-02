@@ -99,6 +99,14 @@ class Balita extends Model
     }
 
     /**
+     * @return HasMany<Suplementasi, $this>
+     */
+    public function suplementasi(): HasMany
+    {
+        return $this->hasMany(Suplementasi::class, 'balita_id');
+    }
+
+    /**
      * @return HasMany<KunjunganRumah, $this>
      */
     public function kunjunganRumah(): HasMany
