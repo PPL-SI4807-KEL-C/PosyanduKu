@@ -78,18 +78,20 @@ class NavigasiTest extends TestCase
 
         $this->assertTrue($menu['Skrining KPSP']['tersedia']);
         $this->assertSame(route('kader.skrining-kpsp.index'), $menu['Skrining KPSP']['url']);
-        $this->assertFalse($menu['Vitamin A & Obat Cacing']['tersedia']);
-        $this->assertSame(route('fitur.segera', 'kader.suplementasi.index'), $menu['Vitamin A & Obat Cacing']['url']);
+        $this->assertTrue($menu['Vitamin A & Obat Cacing']['tersedia']);
+        $this->assertSame(route('kader.suplementasi.index'), $menu['Vitamin A & Obat Cacing']['url']);
+        $this->assertFalse($menu['Inventaris Alat']['tersedia']);
+        $this->assertSame(route('fitur.segera', 'kader.inventaris.index'), $menu['Inventaris Alat']['url']);
     }
 
     public function test_halaman_sedang_dikembangkan_menampilkan_pbi_dan_pic(): void
     {
-        $item = collect(Navigasi::MENU)->flatten(1)->firstWhere('label', 'Vitamin A & Obat Cacing');
+        $item = collect(Navigasi::MENU[Navigasi::ROLE_KADER])->firstWhere('route', 'kader.inventaris.index');
 
-        $this->assertNotNull($item, 'Menu Vitamin A & Obat Cacing tidak ditemukan di Navigasi::MENU.');
+        $this->assertNotNull($item, 'Menu inventaris kader tidak ditemukan di Navigasi::MENU.');
 
         $respons = $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
-            ->get(route('fitur.segera', 'kader.suplementasi.index'))
+            ->get(route('fitur.segera', 'kader.inventaris.index'))
             ->assertOk()
             ->assertSee('Fitur ini sedang dikembangkan.')
             ->assertSee($item['pbi'])
