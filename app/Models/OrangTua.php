@@ -76,6 +76,12 @@ class OrangTua extends Model
         return $this->hasMany(Rsvp::class, 'orang_tua_id');
     }
 
+    /** @return HasMany<PendataanPhbs, $this> */
+    public function pendataanPhbs(): HasMany
+    {
+        return $this->hasMany(PendataanPhbs::class, 'orang_tua_id');
+    }
+
     public function isTerverifikasi(): bool
     {
         return $this->status_verifikasi === self::STATUS_TERVERIFIKASI;
