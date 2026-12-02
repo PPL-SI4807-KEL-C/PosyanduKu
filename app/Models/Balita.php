@@ -113,6 +113,7 @@ class Balita extends Model
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
     }
+
     public function hitungUmurBulan(): int
     {
         return (int) $this->tgl_lahir->diffInMonths(now());
