@@ -65,6 +65,7 @@ class Navigasi
             ['label' => 'Pertumbuhan', 'route' => 'orang-tua.pemeriksaan.index', 'aktif' => 'orang-tua.pemeriksaan.*', 'pbi' => 'PBI-08', 'pic' => 'Abdurrahman'],
             ['label' => 'Imunisasi', 'route' => 'orang-tua.imunisasi.index', 'aktif' => 'orang-tua.imunisasi.*', 'pbi' => 'PBI-11', 'pic' => 'Zaidan'],
             ['label' => 'Vitamin A & Obat Cacing', 'route' => 'orang-tua.suplementasi.index', 'aktif' => 'orang-tua.suplementasi.*', 'pbi' => 'PBI-12', 'pic' => 'Zaidan'],
+            ['label' => 'Perkembangan (KPSP)', 'route' => 'orang-tua.skrining-kpsp.index', 'aktif' => 'orang-tua.skrining-kpsp.*', 'pbi' => 'PBI-20', 'pic' => 'Fadil'],
             ['label' => 'Jadwal & RSVP', 'route' => 'orang-tua.rsvp.index', 'aktif' => 'orang-tua.rsvp.*', 'pbi' => 'PBI-14', 'pic' => 'Firman'],
             ['label' => 'Rujukan', 'route' => 'orang-tua.rujukan.index', 'aktif' => 'orang-tua.rujukan.*', 'pbi' => 'PBI-09', 'pic' => 'Abdurrahman'],
             ['label' => 'Tanya Bidan', 'route' => 'orang-tua.konsultasi.index', 'aktif' => 'orang-tua.konsultasi.*', 'pbi' => 'PBI-18', 'pic' => 'Radja'],

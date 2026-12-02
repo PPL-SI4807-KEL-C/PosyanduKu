@@ -28,8 +28,9 @@ class RsvpController extends Controller
         $orangTua = $this->getOrangTua();
         $posyandu = $orangTua?->posyandu;
 
+        // Orang tua tanpa profil tidak melihat RSVP siapa pun.
         $riwayatRsvp = Rsvp::query()
-            ->when($orangTua, fn ($q) => $q->untukOrangTua($orangTua->id))
+            ->untukOrangTua($orangTua?->id ?? 0)
             ->with(['jadwal.posyandu', 'balita'])
             ->latest()
             ->paginate(10)
@@ -90,9 +91,11 @@ class RsvpController extends Controller
     {
         $orangTua = $this->getOrangTua();
 
+        abort_if($orangTua === null, 403, 'Data profil orang tua Anda belum terdaftar.');
+
         $rsvp = Rsvp::create([
             ...$request->validated(),
-            'orang_tua_id' => $orangTua?->id ?? OrangTua::first()?->id ?? 1,
+            'orang_tua_id' => $orangTua->id,
         ]);
 
         $namaBalita = $rsvp->balita?->nama ?? 'Balita';
@@ -107,6 +110,8 @@ class RsvpController extends Controller
      */
     public function edit(Rsvp $rsvp): View|RedirectResponse
     {
+        $this->pastikanMilikSendiri($rsvp);
+
         if (! $rsvp->isBisaDiubahAtauDibatalkan()) {
             return redirect()
                 ->route('orang-tua.rsvp.index')
@@ -123,6 +128,8 @@ class RsvpController extends Controller
      */
     public function update(UpdateRsvpRequest $request, Rsvp $rsvp): RedirectResponse
     {
+        $this->pastikanMilikSendiri($rsvp);
+
         if (! $rsvp->isBisaDiubahAtauDibatalkan()) {
             return redirect()
                 ->route('orang-tua.rsvp.index')
@@ -143,6 +150,8 @@ class RsvpController extends Controller
      */
     public function destroy(Rsvp $rsvp): RedirectResponse
     {
+        $this->pastikanMilikSendiri($rsvp);
+
         if (! $rsvp->isBisaDiubahAtauDibatalkan()) {
             return redirect()
                 ->route('orang-tua.rsvp.index')
@@ -158,18 +167,22 @@ class RsvpController extends Controller
     }
 
     /**
-     * Ambil data OrangTua yang sedang aktif/login.
+     * Ambil data OrangTua milik user yang login, atau null jika profil belum ada.
      */
     protected function getOrangTua(): ?OrangTua
     {
-        if (auth()->check()) {
-            $user = auth()->user();
-            $orangTua = OrangTua::where('user_id', $user->id)->first();
-            if ($orangTua) {
-                return $orangTua;
-            }
-        }
+        return OrangTua::where('user_id', auth()->id())->first();
+    }
 
-        return OrangTua::first();
+    /**
+     * Tolak akses ke RSVP milik orang tua lain.
+     */
+    protected function pastikanMilikSendiri(Rsvp $rsvp): void
+    {
+        abort_unless(
+            (int) $rsvp->orang_tua_id === (int) $this->getOrangTua()?->id,
+            403,
+            'RSVP ini bukan milik Anda.'
+        );
     }
 }

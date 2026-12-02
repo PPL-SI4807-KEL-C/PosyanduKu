@@ -24,10 +24,7 @@ class NavigasiTest extends TestCase
 
     private function pengguna(string $role): User
     {
-        $user = User::factory()->create();
-        $user->forceFill(['role' => $role])->save();
-
-        return $user;
+        return User::factory()->create(['role' => $role, 'aktif' => true]);
     }
 
     /**
@@ -81,18 +78,18 @@ class NavigasiTest extends TestCase
 
         $this->assertTrue($menu['Skrining KPSP']['tersedia']);
         $this->assertSame(route('kader.skrining-kpsp.index'), $menu['Skrining KPSP']['url']);
-        $this->assertFalse($menu['Rujukan']['tersedia']);
-        $this->assertSame(route('fitur.segera', 'kader.rujukan.index'), $menu['Rujukan']['url']);
+        $this->assertFalse($menu['Vitamin A & Obat Cacing']['tersedia']);
+        $this->assertSame(route('fitur.segera', 'kader.suplementasi.index'), $menu['Vitamin A & Obat Cacing']['url']);
     }
 
     public function test_halaman_sedang_dikembangkan_menampilkan_pbi_dan_pic(): void
     {
-        $item = collect(Navigasi::MENU)->flatten(1)->firstWhere('label', 'Rujukan');
+        $item = collect(Navigasi::MENU)->flatten(1)->firstWhere('label', 'Vitamin A & Obat Cacing');
 
-        $this->assertNotNull($item, 'Menu Rujukan tidak ditemukan di Navigasi::MENU.');
+        $this->assertNotNull($item, 'Menu Vitamin A & Obat Cacing tidak ditemukan di Navigasi::MENU.');
 
         $respons = $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
-            ->get(route('fitur.segera', 'kader.rujukan.index'))
+            ->get(route('fitur.segera', 'kader.suplementasi.index'))
             ->assertOk()
             ->assertSee('Fitur ini sedang dikembangkan.')
             ->assertSee($item['pbi'])
@@ -108,13 +105,14 @@ class NavigasiTest extends TestCase
         $this->get(route('fitur.segera', 'tidak.ada'))->assertNotFound();
     }
 
-    public function test_tamu_melihat_semua_menu_selama_fitur_login_belum_ada(): void
+    public function test_tamu_tidak_melihat_menu_dan_diarahkan_ke_masuk_atau_daftar(): void
     {
-        $label = $this->labelMenu(null);
+        $this->assertSame([], $this->labelMenu(null));
 
-        $this->assertContains('Posyandu', $label);
-        $this->assertContains('Skrining KPSP', $label);
-        $this->assertSame(1, count(array_keys($label, 'Dashboard')), 'Menu yang sama untuk beberapa role hanya tampil sekali.');
+        $this->get(route('fitur.segera', 'kader.rujukan.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSee('href="'.route('register').'"', false);
     }
 
     public function test_layout_menampilkan_menu_dan_role_pengguna(): void
@@ -132,7 +130,8 @@ class NavigasiTest extends TestCase
     {
         $posyandu = Posyandu::factory()->create(['nama' => 'Posyandu Melati 01']);
 
-        $this->get(route('admin.posyandu.index'))
+        $this->actingAs($this->pengguna(Navigasi::ROLE_ADMIN))
+            ->get(route('admin.posyandu.index'))
             ->assertOk()
             ->assertSee('<dialog', false)
             ->assertSee('Hapus posyandu Posyandu Melati 01?')

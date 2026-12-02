@@ -24,16 +24,7 @@
         </div>
 
         {{-- Flash messages --}}
-        @if (session('success'))
-            <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Pesan flash ditampilkan oleh layout (layouts.app). --}}
 
         {{-- Filter status --}}
         <div class="mb-4 flex gap-2 flex-wrap">
@@ -61,6 +52,8 @@
                             <th class="px-4 py-3 text-center">K</th>
                             <th class="px-4 py-3 text-center">D</th>
                             <th class="px-4 py-3 text-center">N</th>
+                            <th class="px-4 py-3 text-center">D/S</th>
+                            <th class="px-4 py-3 text-center">N/D</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-center">Aksi</th>
                         </tr>
@@ -74,6 +67,8 @@
                                 <td class="px-4 py-3 text-center">{{ $laporan->k }}</td>
                                 <td class="px-4 py-3 text-center">{{ $laporan->d }}</td>
                                 <td class="px-4 py-3 text-center">{{ $laporan->n }}</td>
+                                <td class="px-4 py-3 text-center">{{ $laporan->persenDS() !== null ? $laporan->persenDS().'%' : '-' }}</td>
+                                <td class="px-4 py-3 text-center">{{ $laporan->persenND() !== null ? $laporan->persenND().'%' : '-' }}</td>
                                 <td class="px-4 py-3 text-center">
                                     @php
                                         $badge = match ($laporan->status) {
@@ -92,11 +87,17 @@
                                        class="text-emerald-600 hover:underline text-sm font-medium">
                                         Detail
                                     </a>
+                                    @if ($laporan->isDiverifikasi())
+                                        <a href="{{ route('skdn.pdf', $laporan) }}"
+                                           class="ml-2 text-blue-600 hover:underline text-sm font-medium">
+                                            PDF
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center text-gray-400">
+                                <td colspan="10" class="px-4 py-8 text-center text-gray-400">
                                     Belum ada laporan SKDN.
                                 </td>
                             </tr>

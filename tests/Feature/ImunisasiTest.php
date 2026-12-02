@@ -17,8 +17,14 @@ class ImunisasiTest extends TestCase
     use RefreshDatabase;
 
     private Balita $balita;
+
     private JenisVaksin $vaksin;
+
     private Kader $kader;
+
+    private User $userOrtu;
+
+    private Posyandu $posyandu;
 
     protected function setUp(): void
     {
@@ -45,7 +51,12 @@ class ImunisasiTest extends TestCase
             'telepon' => '08123456789',
         ]);
 
-        $userOrtu = User::create([
+        $this->posyandu = $posyandu;
+
+        // Catatan imunisasi dikelola kader yang login dan aktif.
+        $this->actingAs($userKader);
+
+        $userOrtu = $this->userOrtu = User::create([
             'name' => 'Ibu Ani',
             'email' => 'ortu@posyandu.test',
             'password' => bcrypt('password'),
@@ -147,5 +158,89 @@ class ImunisasiTest extends TestCase
         $response = $this->get(route('imunisasi.show', $imunisasi));
         $response->assertStatus(200);
         $response->assertSee('Jadwal Imunisasi Berikutnya');
+    }
+
+    /**
+     * Buat balita milik orang tua lain di posyandu lain beserta catatan imunisasinya.
+     */
+    private function imunisasiAnakLain(): Imunisasi
+    {
+        $posyanduLain = Posyandu::create([
+            'nama' => 'Posyandu Kenanga',
+            'alamat' => 'Jl. Kenanga No. 3',
+            'wilayah' => 'RW 02',
+            'status' => 'aktif',
+        ]);
+
+        $ortuLain = OrangTua::create([
+            'user_id' => User::factory()->create(['role' => 'orang_tua', 'aktif' => true])->id,
+            'posyandu_id' => $posyanduLain->id,
+            'alamat' => 'Jl. Kenanga No. 4',
+            'telepon' => '08123456781',
+            'status_verifikasi' => 'terverifikasi',
+        ]);
+
+        $balitaLain = Balita::create([
+            'orang_tua_id' => $ortuLain->id,
+            'posyandu_id' => $posyanduLain->id,
+            'nama' => 'Anak Tetangga',
+            'tgl_lahir' => now()->subMonths(8)->toDateString(),
+            'jenis_kelamin' => 'P',
+            'status' => 'aktif',
+        ]);
+
+        return Imunisasi::create([
+            'balita_id' => $balitaLain->id,
+            'jenis_vaksin_id' => $this->vaksin->id,
+            'kader_id' => $this->kader->id,
+            'tanggal' => now()->subDays(3)->toDateString(),
+        ]);
+    }
+
+    public function test_tamu_tidak_dapat_membuka_catatan_imunisasi(): void
+    {
+        auth()->logout();
+
+        $this->get(route('imunisasi.index'))->assertRedirect(route('login'));
+        $this->get(route('imunisasi.create'))->assertRedirect(route('login'));
+    }
+
+    public function test_orang_tua_hanya_melihat_imunisasi_anaknya(): void
+    {
+        $milikSendiri = Imunisasi::create([
+            'balita_id' => $this->balita->id,
+            'jenis_vaksin_id' => $this->vaksin->id,
+            'kader_id' => $this->kader->id,
+            'tanggal' => now()->subDays(5)->toDateString(),
+        ]);
+        $milikLain = $this->imunisasiAnakLain();
+
+        $this->actingAs($this->userOrtu);
+
+        $this->get(route('orang-tua.imunisasi.index'))
+            ->assertOk()
+            ->assertSee('Adik Bayi')
+            ->assertDontSee('Anak Tetangga')
+            ->assertDontSee('+ Catat Imunisasi');
+
+        $this->get(route('orang-tua.imunisasi.show', $milikSendiri))->assertOk();
+        $this->get(route('orang-tua.imunisasi.show', $milikLain))->assertForbidden();
+        $this->get(route('imunisasi.create'))->assertForbidden();
+    }
+
+    public function test_kader_hanya_mengelola_imunisasi_di_posyandunya(): void
+    {
+        $milikLain = $this->imunisasiAnakLain();
+
+        $this->get(route('imunisasi.index'))->assertOk()->assertDontSee('Anak Tetangga');
+        $this->get(route('imunisasi.edit', $milikLain))->assertForbidden();
+        $this->delete(route('imunisasi.destroy', $milikLain))->assertForbidden();
+
+        $this->post(route('imunisasi.store'), [
+            'balita_id' => $milikLain->balita_id,
+            'jenis_vaksin_id' => $this->vaksin->id,
+            'kader_id' => $this->kader->id,
+            'tanggal' => now()->toDateString(),
+        ])->assertSessionHasErrors('balita_id');
     }
 }

@@ -72,6 +72,12 @@ class RekapRsvpController extends Controller
      */
     public function show(JadwalPosyandu $jadwal): View
     {
+        abort_unless(
+            (int) $jadwal->posyandu_id === $this->getPosyanduKaderId(),
+            403,
+            'Jadwal ini bukan milik posyandu Anda.'
+        );
+
         $jadwal->load(['posyandu', 'rsvp.balita', 'rsvp.orangTua.user']);
 
         $daftarHadir = $jadwal->rsvp->where('status', Rsvp::STATUS_HADIR);
@@ -105,20 +111,14 @@ class RekapRsvpController extends Controller
     }
 
     /**
-     * Ambil posyandu_id milik kader yang sedang aktif/login.
+     * Ambil posyandu_id milik kader yang sedang login; akun kader tanpa profil kader ditolak.
      */
     protected function getPosyanduKaderId(): int
     {
-        if (auth()->check()) {
-            $user = auth()->user();
-            $kader = Kader::where('user_id', $user->id)->first();
-            if ($kader && $kader->posyandu_id) {
-                return (int) $kader->posyandu_id;
-            }
-        }
+        $kader = Kader::where('user_id', auth()->id())->first();
 
-        $kader = Kader::first();
+        abort_if($kader === null, 403, 'Akun Anda belum terdaftar sebagai kader posyandu.');
 
-        return (int) ($kader?->posyandu_id ?? Posyandu::first()?->id ?? 1);
+        return (int) $kader->posyandu_id;
     }
 }

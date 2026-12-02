@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,6 +53,14 @@ class OrangTua extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+    }
+
+    /**
      * @return HasMany<Balita, $this>
      */
     public function balita(): HasMany
@@ -65,5 +74,54 @@ class OrangTua extends Model
     public function rsvp(): HasMany
     {
         return $this->hasMany(Rsvp::class, 'orang_tua_id');
+    }
+
+    /** @return HasMany<PendataanPhbs, $this> */
+    public function pendataanPhbs(): HasMany
+    {
+        return $this->hasMany(PendataanPhbs::class, 'orang_tua_id');
+    }
+
+    public function isTerverifikasi(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_TERVERIFIKASI;
+    }
+
+    public function isMenunggu(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_MENUNGGU;
+    }
+
+    public function isDitolak(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_DITOLAK;
+    }
+
+    public function scopeDiPosyandu(Builder $query, int $posyanduId): Builder
+    {
+        return $query->where('orang_tua.posyandu_id', $posyanduId);
+    }
+
+    public function scopeStatus(Builder $query, ?string $status): Builder
+    {
+        if (in_array($status, [self::STATUS_MENUNGGU, self::STATUS_TERVERIFIKASI, self::STATUS_DITOLAK], true)) {
+            $query->where('orang_tua.status_verifikasi', $status);
+        }
+
+        return $query;
+    }
+
+    public function scopeCari(Builder $query, string $kata): Builder
+    {
+        if ($kata === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $sub) use ($kata) {
+            $sub->whereHas('user', function (Builder $userQuery) use ($kata) {
+                $userQuery->where('name', 'like', "%{$kata}%")
+                    ->orWhere('email', 'like', "%{$kata}%");
+            })->orWhere('orang_tua.telepon', 'like', "%{$kata}%");
+        });
     }
 }

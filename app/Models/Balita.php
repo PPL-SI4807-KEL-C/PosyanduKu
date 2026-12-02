@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -65,6 +67,22 @@ class Balita extends Model
     }
 
     /**
+     * @return HasOne<DataKelahiran, $this>
+     */
+    public function dataKelahiran(): HasOne
+    {
+        return $this->hasOne(DataKelahiran::class, 'balita_id');
+    }
+
+    /**
+     * @return HasMany<Pemeriksaan, $this>
+     */
+    public function pemeriksaan(): HasMany
+    {
+        return $this->hasMany(Pemeriksaan::class, 'balita_id');
+    }
+
+    /**
      * @return HasMany<Rsvp, $this>
      */
     public function rsvp(): HasMany
@@ -94,5 +112,52 @@ class Balita extends Model
     public function kunjunganRumah(): HasMany
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
+    }
+    public function hitungUmurBulan(): int
+    {
+        return (int) $this->tgl_lahir->diffInMonths(now());
+    }
+
+    public function isAktif(): bool
+    {
+        return $this->status === self::STATUS_AKTIF;
+    }
+
+    public function isArsip(): bool
+    {
+        return $this->status === self::STATUS_ARSIP;
+    }
+
+    public function labelJenisKelamin(): string
+    {
+        return $this->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan';
+    }
+
+    public function scopeDiPosyandu(Builder $query, int $posyanduId): Builder
+    {
+        return $query->where('balita.posyandu_id', $posyanduId);
+    }
+
+    public function scopeStatus(Builder $query, ?string $status): Builder
+    {
+        if (in_array($status, [self::STATUS_AKTIF, self::STATUS_ARSIP], true)) {
+            $query->where('balita.status', $status);
+        }
+
+        return $query;
+    }
+
+    public function scopeCari(Builder $query, string $kata): Builder
+    {
+        if ($kata === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $sub) use ($kata) {
+            $sub->where('balita.nama', 'like', "%{$kata}%")
+                ->orWhereHas('orangTua.user', function (Builder $userQuery) use ($kata) {
+                    $userQuery->where('name', 'like', "%{$kata}%");
+                });
+        });
     }
 }
