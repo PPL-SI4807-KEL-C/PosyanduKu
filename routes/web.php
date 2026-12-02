@@ -14,6 +14,7 @@ use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\Kader\SuplementasiController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
 use App\Http\Controllers\OrangTua\RsvpController;
@@ -44,16 +45,11 @@ Route::get('/dashboard', DashboardController::class)
 // Halaman sementara untuk menu yang fiturnya belum dibuat PIC (PSKC-32).
 Route::get('segera/{fitur}', FiturSegeraController::class)->name('fitur.segera');
 
-<<<<<<< HEAD
 // Rute umum PBI-10 dan PBI-11 (kompatibel langsung dengan view & test)
 Route::resource('vaksin', JenisVaksinController::class);
 Route::patch('vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('vaksin.toggle');
 Route::resource('imunisasi', ImunisasiController::class);
 
-// Area admin (bidan/puskesmas).
-// TODO: tambahkan middleware auth setelah autentikasi (FR-08) selesai.
-Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
-=======
 // ─── PSKC-16 & PSKC-17 (Routes global untuk admin & kader) ──
 Route::middleware(['auth', 'role:admin,kader'])->group(function () {
     Route::resource('skdn', LaporanSkdnController::class)
@@ -71,7 +67,6 @@ Route::middleware(['auth', 'role:admin,kader'])->group(function () {
 
 // ─── Area admin (bidan/puskesmas) ───────────────────────────
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
->>>>>>> origin/main
     // PBI-01 Kelola Data Posyandu (PSKC-1)
     Route::resource('posyandu', PosyanduController::class)->except('show');
 
@@ -83,16 +78,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
     Route::resource('antropometri', StandarAntropometriController::class)->parameters(['antropometri' => 'antropometri']);
 
-<<<<<<< HEAD
     // PBI-10 Kelola Jenis Vaksin (PSKC-10) untuk menu Navigasi Admin
     Route::patch('jenis-vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('jenis-vaksin.toggle');
     Route::resource('jenis-vaksin', JenisVaksinController::class)->parameters(['jenis-vaksin' => 'vaksin']);
-=======
+
     // PBI-16 Kelola Laporan SKDN (Admin: lihat & verifikasi)
     Route::resource('skdn', LaporanSkdnController::class)
         ->parameter('skdn', 'laporan_skdn')
         ->only(['index', 'show']);
->>>>>>> origin/main
 });
 
 // ─── Area kader ─────────────────────────────────────────────
@@ -102,6 +95,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
 
     // PBI-11 Kelola Catatan Imunisasi (PSKC-11) untuk menu Navigasi Kader
     Route::resource('imunisasi', ImunisasiController::class);
+
+    // PBI-12 Kelola Vitamin A dan Obat Cacing (PSKC-12)
+    Route::resource('suplementasi', SuplementasiController::class);
 
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13)
     Route::resource('jadwal', JadwalPosyanduController::class);
@@ -134,6 +130,9 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
     // PBI-11 Riwayat Imunisasi Anak untuk menu Navigasi Ortu
     Route::get('imunisasi', [ImunisasiController::class, 'index'])->name('imunisasi.index');
     Route::get('imunisasi/{imunisasi}', [ImunisasiController::class, 'show'])->name('imunisasi.show');
+
+    // PBI-12 Riwayat Vitamin A dan Obat Cacing Anak
+    Route::get('suplementasi', [SuplementasiController::class, 'indexOrangTua'])->name('suplementasi.index');
 
     // PBI-13 Kelola Jadwal Kegiatan (PSKC-13) - Tampilan jadwal ringkas untuk orang tua
     Route::get('jadwal', [JadwalPosyanduController::class, 'indexOrangTua'])->name('jadwal.index');
