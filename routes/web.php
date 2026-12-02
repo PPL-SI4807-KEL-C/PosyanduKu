@@ -23,6 +23,7 @@ use App\Http\Controllers\LaporanSkdnController;
 use App\Http\Controllers\OrangTua\BalitaController as OrangTuaBalitaController;
 use App\Http\Controllers\OrangTua\ProfilController;
 use App\Http\Controllers\OrangTua\RsvpController;
+use App\Http\Controllers\RujukanController;
 use Illuminate\Support\Facades\Route;
 
 // ─── Halaman publik ──────────────────────────────────────────
@@ -100,6 +101,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
     Route::resource('antropometri', StandarAntropometriController::class)->parameters(['antropometri' => 'antropometri']);
 
+    // PBI-09 Kelola Rujukan Balita (PSKC-9)
+    Route::resource('rujukan', RujukanController::class)->only(['index', 'show']);
+    Route::patch('rujukan/{rujukan}/terima', [RujukanController::class, 'terima'])->name('rujukan.terima');
+    Route::patch('rujukan/{rujukan}/tolak', [RujukanController::class, 'tolak'])->name('rujukan.tolak');
+
     // PBI-10 Kelola Jenis Vaksin (PSKC-10) untuk menu Navigasi Admin
     Route::patch('jenis-vaksin/{vaksin}/toggle', [JenisVaksinController::class, 'toggle'])->name('jenis-vaksin.toggle');
     Route::resource('jenis-vaksin', JenisVaksinController::class)->parameters(['jenis-vaksin' => 'vaksin']);
@@ -125,6 +131,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
 
     // PBI-08 Kelola Pemeriksaan Bulanan (PSKC-8)
     Route::resource('pemeriksaan', PemeriksaanController::class);
+
+    // PBI-09 Kelola Rujukan Balita (PSKC-9)
+    Route::resource('rujukan', RujukanController::class);
 
     // PBI-11 Kelola Catatan Imunisasi (PSKC-11) untuk menu Navigasi Kader
     Route::resource('imunisasi', ImunisasiController::class);
@@ -163,6 +172,10 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
 
     // PBI-08 Riwayat pertumbuhan dan grafik anak
     Route::get('pemeriksaan', [PemeriksaanController::class, 'indexOrangTua'])->name('pemeriksaan.index');
+
+    // PBI-09 Riwayat rujukan anak sendiri
+    Route::get('rujukan', [RujukanController::class, 'indexOrangTua'])->name('rujukan.index');
+    Route::get('rujukan/{rujukan}', [RujukanController::class, 'showOrangTua'])->name('rujukan.show');
 
     // PBI-11 Riwayat Imunisasi Anak untuk menu Navigasi Ortu
     Route::get('imunisasi', [ImunisasiController::class, 'index'])->name('imunisasi.index');
