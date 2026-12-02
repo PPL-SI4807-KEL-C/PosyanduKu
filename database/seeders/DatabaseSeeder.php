@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
 
             MasterDataSeeder::class,   // posyandu, akun, kader, orang tua, balita
+            InventarisAlatSeeder::class,   // inventaris alat contoh untuk PBI-03
             JenisVaksinSeeder::class,  // master vaksin untuk PBI-10
             ImunisasiSeeder::class,    // catatan imunisasi contoh untuk PBI-11
             ArtikelSeeder::class,      // artikel edukasi untuk PBI-19

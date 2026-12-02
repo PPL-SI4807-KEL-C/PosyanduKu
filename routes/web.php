@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\InventarisAlatController as AdminInventarisAlatController;
 use App\Http\Controllers\Admin\KaderController;
 use App\Http\Controllers\Admin\PosyanduController;
 use App\Http\Controllers\Admin\StandarAntropometriController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\JenisVaksinController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\BalitaController as KaderBalitaController;
 use App\Http\Controllers\Kader\DataKelahiranController;
+use App\Http\Controllers\Kader\InventarisAlatController as KaderInventarisAlatController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\OrangTuaController;
 use App\Http\Controllers\Kader\PemeriksaanController;
@@ -97,6 +99,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // PBI-02 Kelola Akun Kader (PSKC-2)
     Route::resource('kader', KaderController::class)->except('show');
 
+    // PBI-03 Kelola Inventaris Alat (PSKC-3) - admin melihat alat semua posyandu
+    Route::get('inventaris', [AdminInventarisAlatController::class, 'index'])->name('inventaris.index');
+
     // PBI-07 Kelola Standar Antropometri (PSKC-7)
     Route::get('antropometri/impor', [StandarAntropometriController::class, 'formImpor'])->name('antropometri.impor');
     Route::post('antropometri/impor', [StandarAntropometriController::class, 'impor'])->name('antropometri.proses-impor');
@@ -119,6 +124,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
 // ─── Area kader ─────────────────────────────────────────────
 Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->group(function () {
+    // PBI-03 Kelola Inventaris Alat (PSKC-3)
+    Route::resource('inventaris', KaderInventarisAlatController::class)
+        ->parameters(['inventaris' => 'inventaris'])
+        ->except('show');
+
     // PBI-04 Kelola dan Verifikasi Data Orang Tua/Wali (PSKC-4)
     Route::resource('orang-tua', OrangTuaController::class)->parameters(['orang-tua' => 'orang_tua'])->except(['create', 'store']);
     Route::patch('orang-tua/{orang_tua}/verifikasi', [OrangTuaController::class, 'verifikasi'])->name('orang-tua.verifikasi');
