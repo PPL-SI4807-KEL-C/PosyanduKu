@@ -28,7 +28,7 @@ class KunjunganRumah extends Model
 
     public const TUJUAN_LABEL = [
         'tidak_hadir' => 'Tidak Hadir Penimbangan',
-        'edukasi'     => 'Edukasi Kesehatan',
+        'edukasi' => 'Edukasi Kesehatan',
     ];
 
     public function getLabelTujuanAttribute(): string
@@ -48,4 +48,3 @@ class KunjunganRumah extends Model
         return $this->belongsTo(Kader::class);
     }
 }
-

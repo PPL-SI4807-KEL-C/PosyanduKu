@@ -84,6 +84,12 @@ class Kader extends Model
         return $this->hasMany(Suplementasi::class);
     }
 
+    /** @return HasMany<DaftarHadir, $this> */
+    public function daftarHadir(): HasMany
+    {
+        return $this->hasMany(DaftarHadir::class, 'kader_id');
+    }
+
     public function isAktif(): bool
     {
         return (bool) $this->user?->aktif;

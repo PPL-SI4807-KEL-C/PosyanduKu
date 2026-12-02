@@ -64,6 +64,16 @@ class JadwalPosyandu extends Model
         return $this->hasMany(Rsvp::class, 'jadwal_id');
     }
 
+    /**
+     * Relasi ke catatan daftar hadir balita.
+     *
+     * @return HasMany<DaftarHadir, $this>
+     */
+    public function daftarHadir(): HasMany
+    {
+        return $this->hasMany(DaftarHadir::class, 'jadwal_id');
+    }
+
     public function isDijadwalkan(): bool
     {
         return $this->status === self::STATUS_DIJADWALKAN;

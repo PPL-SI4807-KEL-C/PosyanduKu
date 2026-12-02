@@ -22,7 +22,7 @@ class ImunisasiSeeder extends Seeder
         $daftarVaksin = JenisVaksin::where('aktif', true)->orderBy('usia_pemberian_bulan')->get();
         $kader = Kader::first();
 
-        if ($daftarBalita->isEmpty() || $daftarVaksin->isEmpty() || !$kader) {
+        if ($daftarBalita->isEmpty() || $daftarVaksin->isEmpty() || ! $kader) {
             return;
         }
 
@@ -43,18 +43,18 @@ class ImunisasiSeeder extends Seeder
                     }
 
                     $records[] = [
-                        'balita_id'       => $balita->id,
+                        'balita_id' => $balita->id,
                         'jenis_vaksin_id' => $vaksin->id,
-                        'kader_id'        => $kader->id,
-                        'tanggal'         => $tglImunisasi->toDateString(),
-                        'created_at'      => $now,
-                        'updated_at'      => $now,
+                        'kader_id' => $kader->id,
+                        'tanggal' => $tglImunisasi->toDateString(),
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ];
                 }
             }
         }
 
-        if (!empty($records)) {
+        if (! empty($records)) {
             DB::table('imunisasi')->insertOrIgnore($records);
         }
     }
