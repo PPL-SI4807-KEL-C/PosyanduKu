@@ -10,7 +10,7 @@
         </p>
     </div>
 
-    <div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div @class(['mb-4 grid grid-cols-2 gap-3 md:grid-cols-4', 'lg:grid-cols-5' => ! $posyandu])>
         <x-kartu>
             <p class="text-sm text-slate-500">Balita aktif</p>
             <p class="text-2xl font-semibold" data-ringkasan="jumlah-balita">{{ $ringkasan['jumlah_balita'] }}</p>
@@ -29,6 +29,15 @@
             <p class="text-sm text-slate-500">Berisiko stunting</p>
             <p class="text-2xl font-semibold text-red-700" data-ringkasan="berisiko-stunting">{{ $ringkasan['jumlah_berisiko_stunting'] }}</p>
         </x-kartu>
+        <x-kartu>
+            <p class="text-sm text-slate-500">Alat perlu perhatian</p>
+            <p class="text-2xl font-semibold text-amber-700" data-ringkasan="alat-perlu-perhatian">
+                {{ $ringkasan['jumlah_alat_perlu_perhatian'] }}
+                <span class="text-sm font-normal text-slate-500">dari {{ $ringkasan['jumlah_alat'] }} alat</span>
+            </p>
+            <a href="{{ route($posyandu ? 'kader.inventaris.index' : 'admin.inventaris.index', ['perlu_perhatian' => 1]) }}"
+               class="text-xs text-emerald-700 hover:underline">Lihat inventaris</a>
+        </x-kartu>
     </div>
 
     <div class="grid gap-4 md:grid-cols-2">
@@ -36,6 +45,11 @@
             @if ($ringkasan['status_gizi'] === [])
                 <p class="text-sm text-slate-500">Belum ada data pemeriksaan.</p>
             @else
+                <div class="mx-auto mb-4 h-56 max-w-xs">
+                    <canvas id="grafik-status-gizi" role="img"
+                            aria-label="Grafik persentase status gizi balita dari pemeriksaan terakhir"></canvas>
+                </div>
+
                 <ul class="space-y-3">
                     @foreach ($ringkasan['status_gizi'] as $baris)
                         <li>
@@ -75,4 +89,39 @@
             @endif
         </x-kartu>
     </div>
+
+    @if ($ringkasan['status_gizi'] !== [])
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Chart === 'undefined') {
+                    return; // Tanpa koneksi CDN, daftar persentase di bawah grafik tetap tampil.
+                }
+
+                const statusGizi = @json($ringkasan['status_gizi']);
+
+                new Chart(document.getElementById('grafik-status-gizi'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusGizi.map((baris) => baris.status),
+                        datasets: [{
+                            data: statusGizi.map((baris) => baris.jumlah),
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#64748b'],
+                        }],
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: (konteks) => `${konteks.label}: ${konteks.raw} balita (${statusGizi[konteks.dataIndex].persen}%)`,
+                                },
+                            },
+                        },
+                    },
+                });
+            });
+        </script>
+    @endif
 @endsection

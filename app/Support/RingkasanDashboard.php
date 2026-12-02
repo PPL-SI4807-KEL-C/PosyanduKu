@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\InventarisAlat;
 use App\Models\Posyandu;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -11,7 +12,8 @@ use Illuminate\Support\Facades\DB;
  * Ringkasan untuk dashboard admin dan kader (FR-10, PSKC-35).
  *
  * Hanya membaca data tabel PBI lain (balita, pemeriksaan, jadwal_posyandu) lewat
- * query builder, tanpa bergantung pada model milik anggota lain.
+ * query builder, tanpa bergantung pada model milik anggota lain. Inventaris alat
+ * (PBI-03) adalah milik sendiri sehingga memakai modelnya langsung.
  */
 class RingkasanDashboard
 {
@@ -24,7 +26,9 @@ class RingkasanDashboard
      *     jumlah_balita_diperiksa: int,
      *     jumlah_berisiko_stunting: int,
      *     status_gizi: list<array{status: string, jumlah: int, persen: float}>,
-     *     jadwal_terdekat: list<object>
+     *     jadwal_terdekat: list<object>,
+     *     jumlah_alat: int,
+     *     jumlah_alat_perlu_perhatian: int
      * }
      */
     public function untuk(?int $posyanduId = null): array
@@ -51,6 +55,13 @@ class RingkasanDashboard
                 ->values()
                 ->all(),
             'jadwal_terdekat' => $this->jadwalTerdekat($posyanduId),
+            'jumlah_alat' => InventarisAlat::query()
+                ->when($posyanduId, fn ($query) => $query->where('posyandu_id', $posyanduId))
+                ->count(),
+            'jumlah_alat_perlu_perhatian' => InventarisAlat::query()
+                ->when($posyanduId, fn ($query) => $query->where('posyandu_id', $posyanduId))
+                ->perluPerhatian()
+                ->count(),
         ];
     }
 
