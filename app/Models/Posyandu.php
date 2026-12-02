@@ -95,6 +95,14 @@ class Posyandu extends Model
     }
 
     /**
+     * @return HasMany<InventarisAlat, $this>
+     */
+    public function inventarisAlat(): HasMany
+    {
+        return $this->hasMany(InventarisAlat::class, 'posyandu_id');
+    }
+
+    /**
      * @return HasMany<JadwalPosyandu, $this>
      */
     public function jadwalPosyandu(): HasMany

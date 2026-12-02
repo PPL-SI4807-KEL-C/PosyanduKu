@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\InventarisAlat;
 use App\Models\Posyandu;
 use App\Models\User;
 use App\Support\Navigasi;
@@ -107,6 +108,40 @@ class DashboardTest extends TestCase
             ->assertSee($melati->nama)
             ->assertDontSee('Penimbangan Mawar');
         $this->assertSame(1, $response->viewData('ringkasan')['jumlah_balita']);
+    }
+
+    public function test_jumlah_alat_perlu_perhatian_sesuai_posyandu(): void
+    {
+        $melati = Posyandu::factory()->create();
+        $mawar = Posyandu::factory()->create();
+        InventarisAlat::factory()->for($melati)->create();
+        InventarisAlat::factory()->for($melati)->rusak()->create();
+        InventarisAlat::factory()->for($mawar)->kalibrasiKedaluwarsa()->create();
+
+        $ringkasanKader = $this->actingAs($this->kader($melati)['user'])
+            ->get(route('dashboard'))->assertOk()->viewData('ringkasan');
+
+        $this->assertSame(2, $ringkasanKader['jumlah_alat']);
+        $this->assertSame(1, $ringkasanKader['jumlah_alat_perlu_perhatian']);
+
+        $ringkasanAdmin = $this->actingAs($this->pengguna(Navigasi::ROLE_ADMIN))
+            ->get(route('dashboard'))->assertOk()->viewData('ringkasan');
+
+        $this->assertSame(3, $ringkasanAdmin['jumlah_alat']);
+        $this->assertSame(2, $ringkasanAdmin['jumlah_alat_perlu_perhatian']);
+    }
+
+    public function test_grafik_status_gizi_memakai_chart_js(): void
+    {
+        $melati = Posyandu::factory()->create();
+        $kader = $this->kader($melati);
+        $this->pemeriksaan($this->balita($melati), $kader['kader_id'], today()->toDateString(), 'Gizi baik');
+
+        $this->actingAs($kader['user'])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('id="grafik-status-gizi"', false)
+            ->assertSee('chart.js@4.4.1', false);
     }
 
     public function test_status_gizi_dihitung_dari_pemeriksaan_terakhir_setiap_balita(): void

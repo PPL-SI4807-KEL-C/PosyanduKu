@@ -17,6 +17,11 @@ class KelolaPosyanduTest extends DuskTestCase
 {
     private const AWALAN = '[Dusk PBI-01]';
 
+    /**
+     * Tunggu halaman hasil pencarian selesai dimuat agar assertion tidak membaca halaman lama.
+     */
+    private const HASIL_CARI_DIMUAT = "new URLSearchParams(window.location.search).has('cari') && document.readyState === 'complete'";
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -61,6 +66,7 @@ class KelolaPosyanduTest extends DuskTestCase
             $browser->visit('/admin/posyandu')
                 ->type('cari', 'Anggrek')
                 ->press('Cari')
+                ->waitUntil(self::HASIL_CARI_DIMUAT)
                 ->assertSee($nama)
                 ->assertDontSee('Posyandu Mawar 02');
 
@@ -74,6 +80,7 @@ class KelolaPosyanduTest extends DuskTestCase
                 ->assertSee('berhasil diperbarui')
                 ->type('cari', 'Anggrek')
                 ->press('Cari')
+                ->waitUntil(self::HASIL_CARI_DIMUAT)
                 ->assertSee('Gedung Serbaguna RW 09')
                 ->assertSee('Nonaktif');
 

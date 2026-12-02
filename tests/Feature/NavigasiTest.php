@@ -80,18 +80,20 @@ class NavigasiTest extends TestCase
         $this->assertSame(route('kader.skrining-kpsp.index'), $menu['Skrining KPSP']['url']);
         $this->assertTrue($menu['Vitamin A & Obat Cacing']['tersedia']);
         $this->assertSame(route('kader.suplementasi.index'), $menu['Vitamin A & Obat Cacing']['url']);
-        $this->assertFalse($menu['Inventaris Alat']['tersedia']);
-        $this->assertSame(route('fitur.segera', 'kader.inventaris.index'), $menu['Inventaris Alat']['url']);
+        $this->assertTrue($menu['Inventaris Alat']['tersedia']);
+        $this->assertSame(route('kader.inventaris.index'), $menu['Inventaris Alat']['url']);
+        $this->assertFalse($menu['Daftar Hadir']['tersedia']);
+        $this->assertSame(route('fitur.segera', 'kader.daftar-hadir.index'), $menu['Daftar Hadir']['url']);
     }
 
     public function test_halaman_sedang_dikembangkan_menampilkan_pbi_dan_pic(): void
     {
-        $item = collect(Navigasi::MENU[Navigasi::ROLE_KADER])->firstWhere('route', 'kader.inventaris.index');
+        $item = collect(Navigasi::MENU[Navigasi::ROLE_KADER])->firstWhere('route', 'kader.daftar-hadir.index');
 
-        $this->assertNotNull($item, 'Menu inventaris kader tidak ditemukan di Navigasi::MENU.');
+        $this->assertNotNull($item, 'Menu daftar hadir kader tidak ditemukan di Navigasi::MENU.');
 
         $respons = $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
-            ->get(route('fitur.segera', 'kader.inventaris.index'))
+            ->get(route('fitur.segera', 'kader.daftar-hadir.index'))
             ->assertOk()
             ->assertSee('Fitur ini sedang dikembangkan.')
             ->assertSee($item['pbi'])
