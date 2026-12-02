@@ -15,6 +15,7 @@ use App\Http\Controllers\Kader\DataKelahiranController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\OrangTuaController;
 use App\Http\Controllers\Kader\PemeriksaanController;
+use App\Http\Controllers\Kader\PendataanPhbsController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
 use App\Http\Controllers\KunjunganRumahController;
@@ -145,6 +146,9 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
 
     // PBI-20 Kelola Skrining Perkembangan Anak / KPSP (PSKC-20)
     Route::resource('skrining-kpsp', SkriningKpspController::class)->parameters(['skrining-kpsp' => 'skriningKpsp']);
+
+    // PBI-21 Kelola Pendataan PHBS Rumah Tangga (PSKC-21)
+    Route::resource('phbs', PendataanPhbsController::class)->parameters(['phbs' => 'pendataanPhbs']);
 });
 
 // ─── Area orang tua ─────────────────────────────────────────
