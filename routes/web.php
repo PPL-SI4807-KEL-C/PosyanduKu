@@ -12,6 +12,7 @@ use App\Http\Controllers\ImunisasiController;
 use App\Http\Controllers\JenisVaksinController;
 use App\Http\Controllers\Kader\ArtikelController;
 use App\Http\Controllers\Kader\BalitaController as KaderBalitaController;
+use App\Http\Controllers\Kader\DaftarHadirController as KaderDaftarHadirController;
 use App\Http\Controllers\Kader\DataKelahiranController;
 use App\Http\Controllers\Kader\InventarisAlatController as KaderInventarisAlatController;
 use App\Http\Controllers\Kader\JadwalPosyanduController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Kader\SuplementasiController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
 use App\Http\Controllers\OrangTua\BalitaController as OrangTuaBalitaController;
+use App\Http\Controllers\OrangTua\DaftarHadirController as OrangTuaDaftarHadirController;
 use App\Http\Controllers\OrangTua\ProfilController;
 use App\Http\Controllers\OrangTua\RsvpController;
 use App\Http\Controllers\RujukanController;
@@ -159,6 +161,15 @@ Route::prefix('kader')->name('kader.')->middleware(['auth', 'role:kader'])->grou
     Route::get('rsvp', [RekapRsvpController::class, 'index'])->name('rsvp.index');
     Route::get('rsvp/{jadwal}', [RekapRsvpController::class, 'show'])->name('rsvp.show');
 
+    // PBI-15 Kelola Daftar Hadir Kegiatan (PSKC-15)
+    Route::get('daftar-hadir', [KaderDaftarHadirController::class, 'index'])->name('daftar-hadir.index');
+    Route::get('daftar-hadir/create', [KaderDaftarHadirController::class, 'create'])->name('daftar-hadir.create');
+    Route::post('daftar-hadir', [KaderDaftarHadirController::class, 'store'])->name('daftar-hadir.store');
+    Route::get('daftar-hadir/jadwal/{jadwal}', [KaderDaftarHadirController::class, 'show'])->name('daftar-hadir.show');
+    Route::get('daftar-hadir/{daftar_hadir}/edit', [KaderDaftarHadirController::class, 'edit'])->name('daftar-hadir.edit');
+    Route::put('daftar-hadir/{daftar_hadir}', [KaderDaftarHadirController::class, 'update'])->name('daftar-hadir.update');
+    Route::delete('daftar-hadir/{daftar_hadir}', [KaderDaftarHadirController::class, 'destroy'])->name('daftar-hadir.destroy');
+
     // PBI-16 Kelola Laporan SKDN (Kader)
     Route::resource('skdn', LaporanSkdnController::class)
         ->parameter('skdn', 'laporan_skdn');
@@ -203,6 +214,9 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
 
     // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
     Route::resource('rsvp', RsvpController::class)->except('show');
+
+    // PBI-15 Riwayat Daftar Hadir Kegiatan Anak (PSKC-15)
+    Route::get('daftar-hadir', [OrangTuaDaftarHadirController::class, 'index'])->name('daftar-hadir.index');
 
     // PBI-20 Riwayat skrining KPSP anak sendiri (PSKC-20)
     Route::get('skrining-kpsp', [SkriningKpspController::class, 'indexOrangTua'])->name('skrining-kpsp.index');

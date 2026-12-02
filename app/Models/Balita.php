@@ -91,6 +91,14 @@ class Balita extends Model
     }
 
     /**
+     * @return HasMany<DaftarHadir, $this>
+     */
+    public function daftarHadir(): HasMany
+    {
+        return $this->hasMany(DaftarHadir::class, 'balita_id');
+    }
+
+    /**
      * @return HasMany<Imunisasi, $this>
      */
     public function imunisasi(): HasMany

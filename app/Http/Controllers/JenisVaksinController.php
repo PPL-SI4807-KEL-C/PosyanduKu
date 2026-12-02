@@ -17,13 +17,13 @@ class JenisVaksinController extends Controller
         $query = JenisVaksin::query();
 
         if ($request->filled('search')) {
-            $query->where('nama', 'like', '%' . $request->search . '%');
+            $query->where('nama', 'like', '%'.$request->search.'%');
         }
 
         $vaksin = $query->orderBy('usia_pemberian_bulan')
-                        ->orderBy('nama')
-                        ->orderBy('dosis_ke')
-                        ->paginate(15);
+            ->orderBy('nama')
+            ->orderBy('dosis_ke')
+            ->paginate(15);
 
         return view('vaksin.index', compact('vaksin'));
     }
@@ -42,15 +42,15 @@ class JenisVaksinController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama'                  => 'required|string|max:100',
-            'dosis_ke'              => 'required|integer|min:1',
-            'usia_pemberian_bulan'  => 'required|integer|min:0',
+            'nama' => 'required|string|max:100',
+            'dosis_ke' => 'required|integer|min:1',
+            'usia_pemberian_bulan' => 'required|integer|min:0',
         ]);
 
         // Validasi unique [nama, dosis_ke]
         $exists = JenisVaksin::where('nama', $validated['nama'])
-                             ->where('dosis_ke', $validated['dosis_ke'])
-                             ->exists();
+            ->where('dosis_ke', $validated['dosis_ke'])
+            ->exists();
 
         if ($exists) {
             return back()->withInput()->withErrors([
@@ -61,7 +61,7 @@ class JenisVaksinController extends Controller
         JenisVaksin::create($validated);
 
         return redirect()->route('vaksin.index')
-                         ->with('success', 'Jenis vaksin berhasil ditambahkan.');
+            ->with('success', 'Jenis vaksin berhasil ditambahkan.');
     }
 
     /**
@@ -86,16 +86,16 @@ class JenisVaksinController extends Controller
     public function update(Request $request, JenisVaksin $vaksin)
     {
         $validated = $request->validate([
-            'nama'                  => 'required|string|max:100',
-            'dosis_ke'              => 'required|integer|min:1',
-            'usia_pemberian_bulan'  => 'required|integer|min:0',
+            'nama' => 'required|string|max:100',
+            'dosis_ke' => 'required|integer|min:1',
+            'usia_pemberian_bulan' => 'required|integer|min:0',
         ]);
 
         // Validasi unique [nama, dosis_ke] kecuali record saat ini
         $exists = JenisVaksin::where('nama', $validated['nama'])
-                             ->where('dosis_ke', $validated['dosis_ke'])
-                             ->where('id', '!=', $vaksin->id)
-                             ->exists();
+            ->where('dosis_ke', $validated['dosis_ke'])
+            ->where('id', '!=', $vaksin->id)
+            ->exists();
 
         if ($exists) {
             return back()->withInput()->withErrors([
@@ -106,7 +106,7 @@ class JenisVaksinController extends Controller
         $vaksin->update($validated);
 
         return redirect()->route('vaksin.index')
-                         ->with('success', 'Jenis vaksin berhasil diperbarui.');
+            ->with('success', 'Jenis vaksin berhasil diperbarui.');
     }
 
     /**
@@ -114,12 +114,12 @@ class JenisVaksinController extends Controller
      */
     public function toggle(JenisVaksin $vaksin)
     {
-        $vaksin->update(['aktif' => !$vaksin->aktif]);
+        $vaksin->update(['aktif' => ! $vaksin->aktif]);
 
         $status = $vaksin->aktif ? 'diaktifkan' : 'dinonaktifkan';
 
         return redirect()->route('vaksin.index')
-                         ->with('success', "Jenis vaksin berhasil {$status}.");
+            ->with('success', "Jenis vaksin berhasil {$status}.");
     }
 
     /**
@@ -130,12 +130,12 @@ class JenisVaksinController extends Controller
         // Cek apakah ada catatan imunisasi terkait
         if ($vaksin->imunisasi()->exists()) {
             return redirect()->route('vaksin.index')
-                             ->with('error', 'Jenis vaksin tidak bisa dihapus karena sudah digunakan dalam catatan imunisasi. Gunakan toggle nonaktif sebagai gantinya.');
+                ->with('error', 'Jenis vaksin tidak bisa dihapus karena sudah digunakan dalam catatan imunisasi. Gunakan toggle nonaktif sebagai gantinya.');
         }
 
         $vaksin->delete();
 
         return redirect()->route('vaksin.index')
-                         ->with('success', 'Jenis vaksin berhasil dihapus.');
+            ->with('success', 'Jenis vaksin berhasil dihapus.');
     }
 }
