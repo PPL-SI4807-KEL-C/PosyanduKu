@@ -125,7 +125,7 @@ class JadwalKegiatanTest extends DuskTestCase
             $browser->loginAs($kader)
                 ->visit('/kader/jadwal/create')
                 ->assertPathIs('/kader/jadwal/create')
-                ->script("document.querySelector('form').setAttribute('novalidate', 'true'); document.getElementById('tanggal').value = '".now()->subDays(2)->format('Y-m-d')."'; document.getElementById('jam').value = '08:00';");
+                ->script("document.querySelector('form[action$=\"/kader/jadwal\"]').setAttribute('novalidate', 'true'); document.getElementById('tanggal').value = '".now()->subDays(2)->format('Y-m-d')."'; document.getElementById('jam').value = '08:00';");
 
             $browser->type('lokasi', 'Pos RW 01')
                 ->type('kegiatan', 'Kegiatan masa lalu')

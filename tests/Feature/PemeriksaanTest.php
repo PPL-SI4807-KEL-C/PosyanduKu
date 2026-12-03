@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pemeriksaan;
 use App\Models\StandarAntropometri;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -15,6 +16,13 @@ class PemeriksaanTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Posyandu dan kader uji dibuat sekali per test agar semua balita berada di posyandu kader yang login.
+     *
+     * @var array{posyandu_id: int, kader_id: int}|null
+     */
+    private ?array $posyanduKader = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,6 +31,10 @@ class PemeriksaanTest extends TestCase
 
         // Siapkan standar antropometri acuan
         $this->siapkanStandar();
+
+        // Halaman pemeriksaan kader hanya untuk kader yang login dan aktif.
+        // Kader yang login ditetapkan di buatBalita() bersama posyandunya.
+        $this->actingAs(User::factory()->create(['role' => 'kader', 'aktif' => true]));
     }
 
     private function siapkanStandar(): void
@@ -46,7 +58,7 @@ class PemeriksaanTest extends TestCase
     {
         $now = now();
 
-        $posyanduId = DB::table('posyandu')->insertGetId([
+        $posyanduId = $this->posyanduKader['posyandu_id'] ?? DB::table('posyandu')->insertGetId([
             'nama' => 'Posyandu Melati '.uniqid(), 'alamat' => 'Jl. Uji No. 1', 'wilayah' => 'Kelurahan Uji',
             'status' => 'aktif', 'created_at' => $now, 'updated_at' => $now,
         ]);
@@ -70,16 +82,25 @@ class PemeriksaanTest extends TestCase
             'created_at' => $now, 'updated_at' => $now,
         ]);
 
-        $kaderUserId = DB::table('users')->insertGetId([
-            'name' => 'Kader Uji', 'email' => 'kader.'.uniqid().'@test.dev',
-            'password' => bcrypt('password'), 'role' => 'kader', 'aktif' => true,
-            'created_at' => $now, 'updated_at' => $now,
-        ]);
+        if ($this->posyanduKader === null) {
+            $kaderUserId = DB::table('users')->insertGetId([
+                'name' => 'Kader Uji', 'email' => 'kader.'.uniqid().'@test.dev',
+                'password' => bcrypt('password'), 'role' => 'kader', 'aktif' => true,
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
 
-        $kaderId = DB::table('kader')->insertGetId([
-            'user_id' => $kaderUserId, 'posyandu_id' => $posyanduId, 'telepon' => '08129999999',
-            'created_at' => $now, 'updated_at' => $now,
-        ]);
+            $kaderIdBaru = DB::table('kader')->insertGetId([
+                'user_id' => $kaderUserId, 'posyandu_id' => $posyanduId, 'telepon' => '08129999999',
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+
+            $this->posyanduKader = ['posyandu_id' => $posyanduId, 'kader_id' => $kaderIdBaru];
+
+            // Kader yang login adalah kader posyandu tempat balita uji terdaftar.
+            $this->actingAs(User::find($kaderUserId));
+        }
+
+        $kaderId = $this->posyanduKader['kader_id'];
 
         return ['balita_id' => $balitaId, 'kader_id' => $kaderId, 'orang_tua_id' => $orangTuaId, 'ortu_user_id' => $ortuUserId];
     }
@@ -203,7 +224,8 @@ class PemeriksaanTest extends TestCase
             'tinggi' => 75.0,
         ]);
 
-        $this->get(route('orang-tua.pemeriksaan.index'))
+        $this->actingAs(User::find($data['ortu_user_id']))
+            ->get(route('orang-tua.pemeriksaan.index'))
             ->assertOk()
             ->assertSee('Anak Kandung')
             ->assertSee('bukan diagnosis medis');
@@ -305,5 +327,62 @@ class PemeriksaanTest extends TestCase
             ->assertSessionHasErrors('alasan_hapus');
 
         $this->assertNotSoftDeleted('pemeriksaan', ['id' => $pemeriksaan->id]);
+    }
+
+    // -----------------------------------------------------------------------
+    // Pembatasan akses per posyandu
+    // -----------------------------------------------------------------------
+
+    public function test_kader_tidak_dapat_mengakses_pemeriksaan_posyandu_lain(): void
+    {
+        $data = $this->buatBalita('Balita Posyandu Lain');
+
+        $pemeriksaan = Pemeriksaan::create([
+            'balita_id' => $data['balita_id'],
+            'kader_id' => $data['kader_id'],
+            'tanggal' => today()->toDateString(),
+            'umur_bulan' => 12,
+            'berat' => 9.0,
+            'tinggi' => 75.0,
+        ]);
+
+        // Kader lain dari posyandu berbeda.
+        $posyanduLain = DB::table('posyandu')->insertGetId([
+            'nama' => 'Posyandu Kenanga', 'alamat' => 'Jl. Lain', 'wilayah' => 'Kelurahan Lain',
+            'status' => 'aktif', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $kaderLain = User::factory()->create(['role' => 'kader', 'aktif' => true]);
+        DB::table('kader')->insert([
+            'user_id' => $kaderLain->id, 'posyandu_id' => $posyanduLain, 'telepon' => '08120000000',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->actingAs($kaderLain);
+
+        $this->get(route('kader.pemeriksaan.index'))->assertOk()->assertDontSee('Balita Posyandu Lain');
+        $this->get(route('kader.pemeriksaan.show', $pemeriksaan))->assertForbidden();
+        $this->post(route('kader.pemeriksaan.store'), [
+            'balita_id' => $data['balita_id'],
+            'tanggal' => today()->toDateString(),
+            'berat' => 9.5,
+            'tinggi' => 78.0,
+        ])->assertSessionHasErrors('balita_id');
+    }
+
+    public function test_pemeriksaan_dicatat_atas_nama_kader_yang_login(): void
+    {
+        $data = $this->buatBalita();
+
+        $this->post(route('kader.pemeriksaan.store'), [
+            'balita_id' => $data['balita_id'],
+            'tanggal' => today()->toDateString(),
+            'berat' => 9.5,
+            'tinggi' => 78.0,
+        ])->assertRedirect(route('kader.pemeriksaan.index'));
+
+        $this->assertDatabaseHas('pemeriksaan', [
+            'balita_id' => $data['balita_id'],
+            'kader_id' => $data['kader_id'],
+        ]);
     }
 }

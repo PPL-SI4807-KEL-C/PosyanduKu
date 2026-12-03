@@ -51,8 +51,6 @@ class User extends Authenticatable
 
     /**
      * Cek apakah user memiliki salah satu dari role yang diberikan.
-     *
-     * @param  string  ...$roles
      */
     public function hasRole(string ...$roles): bool
     {

@@ -17,8 +17,6 @@ use Illuminate\View\View;
  *   - admin & kader: CRUD (tambah, ubah, hapus draft)
  *   - admin saja: publikasikan atau arsipkan
  *   - orang_tua: baca artikel terbit saja (via route tersendiri)
- *
- * TODO: Pasang middleware auth + role setelah autentikasi (FR-08) selesai.
  */
 class ArtikelController extends Controller
 {
@@ -65,10 +63,14 @@ class ArtikelController extends Controller
     }
 
     /**
-     * Detail artikel terbit (orang tua & semua role yang berwenang).
+     * Detail artikel (orang tua hanya dapat membaca artikel terbit).
      */
-    public function show(Artikel $artikel): View
+    public function show(Request $request, Artikel $artikel): View
     {
+        if ($request->user()?->isOrangTua() === true && ! $artikel->isTerbit()) {
+            abort(404);
+        }
+
         return view('kader.artikel.show', [
             'artikel' => $artikel->load('penulis'),
         ]);
@@ -83,10 +85,9 @@ class ArtikelController extends Controller
 
     public function store(StoreArtikelRequest $request): RedirectResponse
     {
-        // penulis_id: gunakan dummy id=1 sampai autentikasi tersedia
         $artikel = Artikel::create([
             ...$request->validated(),
-            'penulis_id' => 1,
+            'penulis_id' => $request->user()->id,
             'status' => Artikel::STATUS_DRAFT,
         ]);
 

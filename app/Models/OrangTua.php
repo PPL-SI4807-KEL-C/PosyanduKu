@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,6 +53,14 @@ class OrangTua extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+    }
+
+    /**
      * @return HasMany<Balita, $this>
      */
     public function balita(): HasMany
@@ -66,12 +75,11 @@ class OrangTua extends Model
     {
         return $this->hasMany(Rsvp::class, 'orang_tua_id');
     }
-<<<<<<< Updated upstream
-=======
 
-    public function konsultasi(): HasMany
+    /** @return HasMany<PendataanPhbs, $this> */
+    public function pendataanPhbs(): HasMany
     {
-        return $this->hasMany(Konsultasi::class, 'orang_tua_id');
+        return $this->hasMany(PendataanPhbs::class, 'orang_tua_id');
     }
 
     public function isTerverifikasi(): bool
@@ -116,5 +124,4 @@ class OrangTua extends Model
             })->orWhere('orang_tua.telepon', 'like', "%{$kata}%");
         });
     }
->>>>>>> Stashed changes
 }

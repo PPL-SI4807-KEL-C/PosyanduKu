@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -65,6 +67,22 @@ class Balita extends Model
     }
 
     /**
+     * @return HasOne<DataKelahiran, $this>
+     */
+    public function dataKelahiran(): HasOne
+    {
+        return $this->hasOne(DataKelahiran::class, 'balita_id');
+    }
+
+    /**
+     * @return HasMany<Pemeriksaan, $this>
+     */
+    public function pemeriksaan(): HasMany
+    {
+        return $this->hasMany(Pemeriksaan::class, 'balita_id');
+    }
+
+    /**
      * @return HasMany<Rsvp, $this>
      */
     public function rsvp(): HasMany
@@ -73,18 +91,35 @@ class Balita extends Model
     }
 
     /**
+     * @return HasMany<DaftarHadir, $this>
+     */
+    public function daftarHadir(): HasMany
+    {
+        return $this->hasMany(DaftarHadir::class, 'balita_id');
+    }
+
+    /**
+     * @return HasMany<Imunisasi, $this>
+     */
+    public function imunisasi(): HasMany
+    {
+        return $this->hasMany(Imunisasi::class, 'balita_id');
+    }
+
+    /**
+     * @return HasMany<Suplementasi, $this>
+     */
+    public function suplementasi(): HasMany
+    {
+        return $this->hasMany(Suplementasi::class, 'balita_id');
+    }
+
+    /**
      * @return HasMany<KunjunganRumah, $this>
      */
     public function kunjunganRumah(): HasMany
     {
         return $this->hasMany(KunjunganRumah::class, 'balita_id');
-    }
-<<<<<<< Updated upstream
-=======
-
-    public function konsultasi(): HasMany
-    {
-        return $this->hasMany(Konsultasi::class, 'balita_id');
     }
 
     public function hitungUmurBulan(): int
@@ -134,5 +169,4 @@ class Balita extends Model
                 });
         });
     }
->>>>>>> Stashed changes
 }

@@ -3,8 +3,10 @@
 @section('title', $artikel->judul)
 
 @section('content')
+    @php($routeDaftar = auth()->user()->isOrangTua() ? 'kader.artikel.publik' : 'kader.artikel.index')
+
     <div class="mb-4 flex items-center gap-2 text-sm text-slate-500">
-        <a href="{{ route('kader.artikel.index') }}" class="hover:text-emerald-700 hover:underline">
+        <a href="{{ route($routeDaftar) }}" class="hover:text-emerald-700 hover:underline">
             Artikel Edukasi
         </a>
         <span>/</span>
@@ -38,11 +40,13 @@
         </div>
 
         <div class="mt-8 flex gap-2 border-t border-slate-100 pt-4">
-            <a href="{{ route('kader.artikel.edit', $artikel) }}"
-               class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
-                Ubah
-            </a>
-            <a href="{{ route('kader.artikel.index') }}"
+            @if (! auth()->user()->isOrangTua())
+                <a href="{{ route('kader.artikel.edit', $artikel) }}"
+                   class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+                    Ubah
+                </a>
+            @endif
+            <a href="{{ route($routeDaftar) }}"
                class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
                 Kembali
             </a>

@@ -21,16 +21,13 @@
             @endif
         </div>
 
-        {{-- Flash messages --}}
-        @if (session('success'))
-            <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-700">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-                {{ session('error') }}
-            </div>
+        {{-- Pesan flash ditampilkan oleh layout (layouts.app). --}}
+
+        @if (request('balita_id'))
+            <p class="mb-4 text-sm text-gray-600">
+                Menampilkan riwayat kunjungan satu balita.
+                <a href="{{ route('kunjungan.index') }}" class="text-emerald-600 hover:underline">Tampilkan semua</a>
+            </p>
         @endif
 
         {{-- Filter tujuan --}}
@@ -65,7 +62,10 @@
                         @forelse ($kunjunganList as $kunjungan)
                             <tr class="hover:bg-gray-50">
                                 <td class="px-4 py-3 font-medium text-gray-800">{{ $kunjungan->tanggal->format('d/m/Y') }}</td>
-                                <td class="px-4 py-3 text-gray-600">{{ $kunjungan->balita->nama }}</td>
+                                <td class="px-4 py-3 text-gray-600">
+                                    <a href="{{ route('kunjungan.index', ['balita_id' => $kunjungan->balita_id]) }}"
+                                       class="hover:underline" title="Riwayat kunjungan balita ini">{{ $kunjungan->balita->nama }}</a>
+                                </td>
                                 <td class="px-4 py-3 text-gray-600">{{ $kunjungan->kader->user->name ?? '-' }}</td>
                                 <td class="px-4 py-3 text-center">
                                     @php

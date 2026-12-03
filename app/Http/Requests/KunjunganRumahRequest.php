@@ -16,9 +16,9 @@ class KunjunganRumahRequest extends FormRequest
     {
         return [
             'balita_id' => ['required', 'exists:balita,id'],
-            'tanggal'   => ['required', 'date', 'before_or_equal:today'],
-            'tujuan'    => ['required', Rule::in(['tidak_hadir', 'edukasi'])],
-            'hasil'     => ['required', 'string', 'max:2000'],
+            'tanggal' => ['required', 'date', 'before_or_equal:today'],
+            'tujuan' => ['required', Rule::in(['tidak_hadir', 'edukasi'])],
+            'hasil' => ['required', 'string', 'max:2000'],
         ];
     }
 
@@ -26,9 +26,9 @@ class KunjunganRumahRequest extends FormRequest
     {
         return [
             'balita_id.required' => 'Balita wajib dipilih.',
-            'balita_id.exists'   => 'Data balita tidak ditemukan.',
+            'balita_id.exists' => 'Data balita tidak ditemukan.',
             'tanggal.before_or_equal' => 'Tanggal kunjungan tidak boleh di masa depan.',
-            'hasil.required'     => 'Hasil kunjungan wajib diisi.',
+            'hasil.required' => 'Hasil kunjungan wajib diisi.',
         ];
     }
 
@@ -36,10 +36,9 @@ class KunjunganRumahRequest extends FormRequest
     {
         return [
             'balita_id' => 'balita',
-            'tanggal'   => 'tanggal kunjungan',
-            'tujuan'    => 'tujuan kunjungan',
-            'hasil'     => 'hasil kunjungan',
+            'tanggal' => 'tanggal kunjungan',
+            'tujuan' => 'tujuan kunjungan',
+            'hasil' => 'hasil kunjungan',
         ];
     }
 }
-

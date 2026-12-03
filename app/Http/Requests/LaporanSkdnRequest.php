@@ -17,11 +17,11 @@ class LaporanSkdnRequest extends FormRequest
 
         return [
             'bulan' => ['required', 'integer', 'between:1,12'],
-            'tahun' => ['required', 'integer', 'min:2020', 'max:' . (date('Y') + 1)],
-            's'     => ['required', 'integer', 'min:0'],
-            'k'     => ['required', 'integer', 'min:0', 'lte:s'],
-            'd'     => ['required', 'integer', 'min:0', 'lte:s'],
-            'n'     => ['required', 'integer', 'min:0', 'lte:d'],
+            'tahun' => ['required', 'integer', 'min:2020', 'max:'.(date('Y') + 1)],
+            's' => ['required', 'integer', 'min:0'],
+            'k' => ['required', 'integer', 'min:0', 'lte:s'],
+            'd' => ['required', 'integer', 'min:0', 'lte:s'],
+            'n' => ['required', 'integer', 'min:0', 'lte:d'],
         ];
     }
 
@@ -45,4 +45,3 @@ class LaporanSkdnRequest extends FormRequest
         ];
     }
 }
-

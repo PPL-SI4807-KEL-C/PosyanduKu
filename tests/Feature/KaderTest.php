@@ -26,10 +26,7 @@ class KaderTest extends TestCase
 
     private function admin(): User
     {
-        $user = User::factory()->create();
-        $user->forceFill(['role' => 'admin'])->save();
-
-        return $user;
+        return User::factory()->create(['role' => 'admin', 'aktif' => true]);
     }
 
     /**
@@ -126,6 +123,25 @@ class KaderTest extends TestCase
         $this->assertSame('Kader Pindahan', $kader->user->name);
         $this->assertFalse($kader->isAktif());
         $this->assertSame($kataSandiLama, $kader->user->password, 'Kata sandi kosong tidak mengganti kata sandi lama.');
+    }
+
+    public function test_kader_nonaktif_tidak_dapat_login(): void
+    {
+        $kader = Kader::factory()->nonaktif()->create();
+
+        $this->post(route('login'), ['email' => $kader->user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_kader_aktif_dapat_login(): void
+    {
+        $kader = Kader::factory()->create();
+
+        $this->post(route('login'), ['email' => $kader->user->email, 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($kader->user);
     }
 
     public function test_kader_yang_belum_dipakai_dapat_dihapus_beserta_akunnya(): void
