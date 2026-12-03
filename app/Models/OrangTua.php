@@ -66,4 +66,55 @@ class OrangTua extends Model
     {
         return $this->hasMany(Rsvp::class, 'orang_tua_id');
     }
+<<<<<<< Updated upstream
+=======
+
+    public function konsultasi(): HasMany
+    {
+        return $this->hasMany(Konsultasi::class, 'orang_tua_id');
+    }
+
+    public function isTerverifikasi(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_TERVERIFIKASI;
+    }
+
+    public function isMenunggu(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_MENUNGGU;
+    }
+
+    public function isDitolak(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_DITOLAK;
+    }
+
+    public function scopeDiPosyandu(Builder $query, int $posyanduId): Builder
+    {
+        return $query->where('orang_tua.posyandu_id', $posyanduId);
+    }
+
+    public function scopeStatus(Builder $query, ?string $status): Builder
+    {
+        if (in_array($status, [self::STATUS_MENUNGGU, self::STATUS_TERVERIFIKASI, self::STATUS_DITOLAK], true)) {
+            $query->where('orang_tua.status_verifikasi', $status);
+        }
+
+        return $query;
+    }
+
+    public function scopeCari(Builder $query, string $kata): Builder
+    {
+        if ($kata === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $sub) use ($kata) {
+            $sub->whereHas('user', function (Builder $userQuery) use ($kata) {
+                $userQuery->where('name', 'like', "%{$kata}%")
+                    ->orWhere('email', 'like', "%{$kata}%");
+            })->orWhere('orang_tua.telepon', 'like', "%{$kata}%");
+        });
+    }
+>>>>>>> Stashed changes
 }

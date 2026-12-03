@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ArtikelSeeder::class,          // artikel edukasi untuk PBI-19
             LaporanSkdnSeeder::class,      // data contoh laporan SKDN (PBI-16)
             KunjunganRumahSeeder::class,   // data contoh kunjungan rumah (PBI-17)
+            KonsultasiSeeder::class,       // data contoh konsultasi (PBI-18)
         ]);
     }
 }

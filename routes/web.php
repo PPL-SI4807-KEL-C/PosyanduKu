@@ -12,8 +12,15 @@ use App\Http\Controllers\Kader\JadwalPosyanduController;
 use App\Http\Controllers\Kader\PemeriksaanController;
 use App\Http\Controllers\Kader\RekapRsvpController;
 use App\Http\Controllers\Kader\SkriningKpspController;
+use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\KunjunganRumahController;
 use App\Http\Controllers\LaporanSkdnController;
+<<<<<<< Updated upstream
+=======
+use App\Http\Controllers\OrangTua\BalitaController as OrangTuaBalitaController;
+use App\Http\Controllers\OrangTua\KonsultasiController as OrangTuaKonsultasiController;
+use App\Http\Controllers\OrangTua\ProfilController;
+>>>>>>> Stashed changes
 use App\Http\Controllers\OrangTua\RsvpController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,6 +81,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::resource('skdn', LaporanSkdnController::class)
         ->parameter('skdn', 'laporan_skdn')
         ->only(['index', 'show']);
+
+    // PBI-18 Kelola Konsultasi (Admin/Bidan)
+    Route::get('konsultasi', [KonsultasiController::class, 'index'])->name('konsultasi.index');
+    Route::get('konsultasi/{konsultasi}', [KonsultasiController::class, 'show'])->name('konsultasi.show');
+    Route::patch('konsultasi/{konsultasi}/jawab', [KonsultasiController::class, 'jawab'])->name('konsultasi.jawab');
 });
 
 // ─── Area kader ─────────────────────────────────────────────
@@ -114,4 +126,13 @@ Route::prefix('orang-tua')->name('orang-tua.')->middleware(['auth', 'role:orang_
 
     // PBI-14 Kelola RSVP Kehadiran (PSKC-14) - CRUD RSVP oleh orang tua
     Route::resource('rsvp', RsvpController::class)->except('show');
+<<<<<<< Updated upstream
+=======
+
+    // PBI-20 Riwayat skrining KPSP anak sendiri (PSKC-20)
+    Route::get('skrining-kpsp', [SkriningKpspController::class, 'indexOrangTua'])->name('skrining-kpsp.index');
+
+    // PBI-18 Kelola Konsultasi (Orang Tua)
+    Route::resource('konsultasi', OrangTuaKonsultasiController::class);
+>>>>>>> Stashed changes
 });
