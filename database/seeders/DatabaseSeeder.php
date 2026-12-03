@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             LaporanSkdnSeeder::class,      // data contoh laporan SKDN (PBI-16)
             KunjunganRumahSeeder::class,   // data contoh kunjungan rumah (PBI-17)
             PendataanPhbsSeeder::class,    // data contoh pendataan PHBS (PBI-21)
+            KonsultasiSeeder::class,       // data contoh konsultasi (PBI-18)
         ]);
     }
 }
