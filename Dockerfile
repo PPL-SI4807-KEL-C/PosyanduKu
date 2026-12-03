@@ -26,7 +26,7 @@ WORKDIR /var/www/html
 COPY . .
 COPY --from=assets /app/public/build ./public/build
 
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress \
     && chown -R www-data:www-data storage bootstrap/cache
 
@@ -34,4 +34,4 @@ ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "php artisan migrate --force && exec php artisan serve --host=0.0.0.0 --port=\"${PORT:-8000}\""]
+CMD ["sh", "-c", "php artisan storage:link --force && php artisan migrate --force && exec php artisan serve --host=0.0.0.0 --port=\"${PORT:-8000}\""]
