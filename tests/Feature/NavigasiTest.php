@@ -72,7 +72,7 @@ class NavigasiTest extends TestCase
         $this->assertNotContains('Posyandu', $label);
     }
 
-    public function test_menu_fitur_yang_belum_dibuat_membuka_halaman_sedang_dikembangkan(): void
+    public function test_menu_fitur_yang_sudah_dibuat_membuka_route_asli(): void
     {
         $menu = collect(Navigasi::untuk($this->pengguna(Navigasi::ROLE_KADER)))->keyBy('label');
 
@@ -82,11 +82,11 @@ class NavigasiTest extends TestCase
         $this->assertSame(route('kader.suplementasi.index'), $menu['Vitamin A & Obat Cacing']['url']);
         $this->assertTrue($menu['Inventaris Alat']['tersedia']);
         $this->assertSame(route('kader.inventaris.index'), $menu['Inventaris Alat']['url']);
-        $this->assertFalse($menu['Daftar Hadir']['tersedia']);
-        $this->assertSame(route('fitur.segera', 'kader.daftar-hadir.index'), $menu['Daftar Hadir']['url']);
+        $this->assertTrue($menu['Daftar Hadir']['tersedia']);
+        $this->assertSame(route('kader.daftar-hadir.index'), $menu['Daftar Hadir']['url']);
     }
 
-    public function test_halaman_sedang_dikembangkan_menampilkan_pbi_dan_pic(): void
+    public function test_halaman_segera_menandai_fitur_yang_sudah_tersedia(): void
     {
         $item = collect(Navigasi::MENU[Navigasi::ROLE_KADER])->firstWhere('route', 'kader.daftar-hadir.index');
 
@@ -95,13 +95,9 @@ class NavigasiTest extends TestCase
         $respons = $this->actingAs($this->pengguna(Navigasi::ROLE_KADER))
             ->get(route('fitur.segera', 'kader.daftar-hadir.index'))
             ->assertOk()
-            ->assertSee('Fitur ini sedang dikembangkan.')
-            ->assertSee($item['pbi'])
-            ->assertSee('aria-current="page"', false);
-
-        if (isset($item['pic'])) {
-            $respons->assertSee($item['pic']);
-        }
+            ->assertSee('Fitur ini sudah tersedia.')
+            ->assertSee('href="'.route($item['route']).'"', false)
+            ->assertSee('Buka '.$item['label']);
     }
 
     public function test_halaman_sedang_dikembangkan_hanya_untuk_menu_terdaftar(): void
