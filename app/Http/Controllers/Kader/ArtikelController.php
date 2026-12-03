@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateArtikelRequest;
 use App\Models\Artikel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -85,8 +86,15 @@ class ArtikelController extends Controller
 
     public function store(StoreArtikelRequest $request): RedirectResponse
     {
+        $data = $request->validated();
+        $gambar = $request->file('gambar');
+
+        if ($gambar) {
+            $data['gambar'] = $gambar->store('artikel', 'public');
+        }
+
         $artikel = Artikel::create([
-            ...$request->validated(),
+            ...$data,
             'penulis_id' => $request->user()->id,
             'status' => Artikel::STATUS_DRAFT,
         ]);
@@ -106,7 +114,17 @@ class ArtikelController extends Controller
 
     public function update(UpdateArtikelRequest $request, Artikel $artikel): RedirectResponse
     {
-        $artikel->update($request->validated());
+        $data = $request->validated();
+        $gambar = $request->file('gambar');
+
+        if ($gambar) {
+            if ($artikel->gambar) {
+                Storage::disk('public')->delete($artikel->gambar);
+            }
+            $data['gambar'] = $gambar->store('artikel', 'public');
+        }
+
+        $artikel->update($data);
 
         return redirect()
             ->route('kader.artikel.index')
@@ -125,6 +143,9 @@ class ArtikelController extends Controller
         }
 
         $judul = $artikel->judul;
+        if ($artikel->gambar) {
+            Storage::disk('public')->delete($artikel->gambar);
+        }
         $artikel->delete();
 
         return redirect()

@@ -38,7 +38,13 @@
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach ($artikel as $item)
                 <a href="{{ route('kader.artikel.show', $item) }}"
-                   class="flex flex-col rounded border border-slate-200 bg-white p-4 hover:border-emerald-400 hover:shadow-sm">
+                   class="flex flex-col overflow-hidden rounded border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-sm">
+                    @if ($item->gambar)
+                        <img src="{{ asset('storage/'.$item->gambar) }}"
+                             alt="{{ $item->judul }}"
+                             class="h-44 w-full object-cover">
+                    @endif
+                    <div class="flex flex-1 flex-col p-4">
                     <div class="mb-2">
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                             {{ $item->labelKategori() }}
@@ -49,6 +55,7 @@
                         {{ $item->updated_at->isoFormat('D MMM YYYY') }} &bull;
                         {{ $item->penulis?->name ?? '-' }}
                     </p>
+                    </div>
                 </a>
             @endforeach
         </div>

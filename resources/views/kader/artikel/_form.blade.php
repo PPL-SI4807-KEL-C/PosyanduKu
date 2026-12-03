@@ -32,6 +32,21 @@
         @enderror
     </div>
 
+    <div>
+        <label for="gambar" class="mb-1 block text-sm font-medium">Gambar artikel</label>
+        @if ($artikel?->gambar)
+            <img src="{{ asset('storage/'.$artikel->gambar) }}"
+                 alt="Gambar artikel {{ $artikel->judul }}"
+                 class="mb-3 h-40 w-full max-w-md rounded border object-cover">
+        @endif
+        <input type="file" id="gambar" name="gambar" accept="image/jpeg,image/png,image/webp"
+               class="block w-full rounded border border-slate-300 px-3 py-2 text-sm file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2">
+        <p class="mt-1 text-xs text-slate-500">Format JPG, JPEG, PNG, atau WebP. Maksimal 2 MB.</p>
+        @error('gambar')
+            <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
+        @enderror
+    </div>
+
     @if ($artikel && ! auth()->user()->isAdmin())
         {{-- Hanya admin yang mempublikasikan atau mengarsipkan; kader mempertahankan status saat ini. --}}
         <input type="hidden" name="status" value="{{ $artikel->status }}">
