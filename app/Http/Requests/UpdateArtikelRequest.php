@@ -31,6 +31,7 @@ class UpdateArtikelRequest extends FormRequest
             'isi' => ['required', 'string'],
             'kategori' => ['required', Rule::in(Artikel::KATEGORI_LIST)],
             'status' => ['required', Rule::in($this->statusYangBoleh())],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -62,6 +63,9 @@ class UpdateArtikelRequest extends FormRequest
             'status.in' => $this->user()?->isAdmin()
                 ? 'Status yang dipilih tidak valid.'
                 : 'Hanya admin yang dapat mempublikasikan atau mengarsipkan artikel.',
+            'gambar.image' => 'File gambar tidak valid.',
+            'gambar.mimes' => 'Gambar harus berformat JPG, JPEG, PNG, atau WebP.',
+            'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
         ];
     }
 }

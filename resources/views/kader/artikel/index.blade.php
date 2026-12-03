@@ -44,6 +44,7 @@
                 <thead class="bg-slate-100 text-slate-600">
                     <tr>
                         <th class="px-4 py-2 font-medium">Judul</th>
+                        <th class="px-4 py-2 font-medium">Gambar</th>
                         <th class="px-4 py-2 font-medium">Kategori</th>
                         <th class="hidden px-4 py-2 font-medium md:table-cell">Penulis</th>
                         <th class="px-4 py-2 font-medium">Status</th>
@@ -58,6 +59,15 @@
                                    class="hover:text-emerald-700 hover:underline">
                                     {{ $item->judul }}
                                 </a>
+                            </td>
+                            <td class="px-4 py-2">
+                                @if ($item->gambar)
+                                    <img src="{{ asset('storage/'.$item->gambar) }}"
+                                         alt="{{ $item->judul }}"
+                                         class="h-12 w-16 rounded border object-cover">
+                                @else
+                                    <span class="text-xs text-slate-400">-</span>
+                                @endif
                             </td>
                             <td class="px-4 py-2">
                                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">

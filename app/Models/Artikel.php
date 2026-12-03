@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *         arsip  → diarsipkan oleh admin, tidak muncul di daftar publik.
  */
 #[Table(name: 'artikel')]
-#[Fillable(['penulis_id', 'judul', 'isi', 'kategori', 'status'])]
+#[Fillable(['penulis_id', 'judul', 'isi', 'gambar', 'kategori', 'status'])]
 class Artikel extends Model
 {
     /** @use HasFactory<ArtikelFactory> */

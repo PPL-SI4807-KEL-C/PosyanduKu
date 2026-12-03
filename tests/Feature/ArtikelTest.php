@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Artikel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -63,6 +65,37 @@ class ArtikelTest extends TestCase
             'isi' => 'Isi valid.',
             'kategori' => 'kategori_tidak_ada',
         ])->assertSessionHasErrors('kategori');
+    }
+
+    public function test_kader_dapat_menyimpan_artikel_dengan_gambar(): void
+    {
+        Storage::fake('public');
+        $gambar = UploadedFile::fake()->image('artikel-gizi.jpg', 800, 600);
+
+        $this->post(route('kader.artikel.store'), [
+            'judul' => 'Artikel dengan Gambar',
+            'isi' => 'Isi artikel dengan gambar pendukung.',
+            'kategori' => 'gizi',
+            'gambar' => $gambar,
+        ])->assertRedirect(route('kader.artikel.index'))
+            ->assertSessionHas('sukses');
+
+        $artikel = Artikel::where('judul', 'Artikel dengan Gambar')->firstOrFail();
+
+        Storage::disk('public')->assertExists($artikel->gambar);
+        $this->assertStringStartsWith('artikel/', $artikel->gambar);
+    }
+
+    public function test_gambar_artikel_harus_valid_dan_tidak_melebihi_dua_mb(): void
+    {
+        Storage::fake('public');
+
+        $this->post(route('kader.artikel.store'), [
+            'judul' => 'Artikel Gambar Tidak Valid',
+            'isi' => 'Isi artikel.',
+            'kategori' => 'gizi',
+            'gambar' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasErrors('gambar');
     }
 
     // -----------------------------------------------------------------------

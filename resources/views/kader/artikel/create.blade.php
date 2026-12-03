@@ -6,7 +6,7 @@
     <h1 class="mb-4 text-xl font-semibold">Tulis Artikel Edukasi</h1>
 
     <form method="POST" action="{{ route('kader.artikel.store') }}"
-          class="max-w-3xl rounded border border-slate-200 bg-white p-4">
+          class="max-w-3xl rounded border border-slate-200 bg-white p-4" enctype="multipart/form-data">
         @csrf
 
         @include('kader.artikel._form')

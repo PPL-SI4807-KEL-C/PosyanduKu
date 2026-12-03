@@ -35,6 +35,12 @@
             {{ $artikel->updated_at->isoFormat('D MMMM YYYY') }}
         </p>
 
+        @if ($artikel->gambar)
+            <img src="{{ asset('storage/'.$artikel->gambar) }}"
+                 alt="{{ $artikel->judul }}"
+                 class="mb-6 max-h-[420px] w-full rounded border object-cover">
+        @endif
+
         <div class="prose prose-sm max-w-none text-slate-700">
             {!! nl2br(e($artikel->isi)) !!}
         </div>
