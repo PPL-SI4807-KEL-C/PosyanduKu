@@ -34,7 +34,7 @@ Kerjakan hanya tabel, model, controller, view, dan test milik PBI sendiri. Janga
 | Fadil | PBI-19, 20, 21 | `artikel`, `skrining_kpsp`, `pendataan_phbs` |
 | Radja (non-PBI) | Landing page, auth | `users` |
 | Zaidan (non-PBI) | Notifikasi | `notifikasi` |
-| Ferrer (non-PBI) | Dashboard, layout | – |
+| Ferrer (non-PBI) | Dashboard, layout | Tidak ada |
 
 ## Konvensi basis data
 
@@ -56,9 +56,9 @@ Kerjakan hanya tabel, model, controller, view, dan test milik PBI sendiri. Janga
 
 ## Git, Jira, dan pull request
 
-- Branch kerja mengikuti aturan tim: `NamaPendek_Branch` (mis. `Ferrer_Branch`). Selalu `git pull origin main` sebelum mulai bekerja.
+- Setiap anggota memakai satu branch pribadi `NamaPendek_Branch` (mis. `Ferrer_Branch`) untuk semua fiturnya; jangan membuat branch per fitur. Selalu `git pull origin main` sebelum mulai bekerja dan setelah pull request di-merge.
 - Format commit: `type(scope): PSKC-xx subjek`, contoh `feat(pemeriksaan): PSKC-8 tambah perhitungan z-score`. Panduan lengkap di `docs/panduan-commit.md`.
-- Judul pull request memakai format yang sama dan wajib memuat key Jira.
+- Satu pull request berisi tepat satu PBI, dan judulnya memakai format yang sama dengan tepat satu key Jira. Status Jira berpindah otomatis dari key ini (commit: In Progress, PR dibuat: In Review, PR di-merge: Done).
 - Pull request ke `main` direview minimal satu anggota lain dan harus lulus GitHub Actions.
 
 ## Definition of Done

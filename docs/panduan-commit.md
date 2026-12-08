@@ -1,4 +1,4 @@
-# Panduan Commit dan Pull Request – PosyanduKu
+# Panduan Commit dan Pull Request PosyanduKu
 
 Panduan ini berlaku untuk seluruh anggota Kelompok C (PPL-SI4807). Tujuannya agar riwayat commit mudah dibaca, setiap perubahan dapat ditelusuri ke PBI di Jira, dan dosen dapat melihat kontribusi tiap anggota.
 
@@ -11,9 +11,9 @@ Format yang dipakai mengikuti [Conventional Commits](https://www.conventionalcom
 ```
 <type>(<scope>): PSKC-<nomor> <subjek>
 
-<body – opsional>
+<body, opsional>
 
-<footer – opsional>
+<footer, opsional>
 ```
 
 Contoh paling sederhana:
@@ -152,17 +152,37 @@ Atur email Git sesuai akun Jira:
 git config user.email "email-akun-jira@contoh.com"
 ```
 
+### Status issue berpindah otomatis
+
+Project PSKC memakai Jira Automation yang membaca key `PSKC-xx` dari commit dan pull request:
+
+| Kejadian di GitHub | Syarat status | Status berpindah ke |
+|---|---|---|
+| Commit dengan key `PSKC-xx` di-push | To Do | In Progress |
+| Pull request dengan key `PSKC-xx` dibuat | In Progress | In Review |
+| Pull request tersebut di-merge ke `main` | In Review | Done |
+
+Karena itu, status issue tidak perlu dipindahkan manual. Yang wajib dijaga hanyalah key Jira yang benar di setiap commit dan judul pull request.
+
 ---
 
 ## 7. Branch dan pull request
 
-Branch kerja mengikuti aturan tim (keputusan K-16): **`NamaPendek_Branch`**, misalnya `Ferrer_Branch` atau `Radja_Branch`. Karena nama branch tidak memuat key Jira, key Jira **wajib** ada di setiap commit dan judul pull request agar pekerjaan tetap tertaut ke issue.
+Setiap anggota memakai **satu branch pribadi** untuk semua fiturnya (keputusan K-16 dan K-17): **`NamaPendek_Branch`**, misalnya `Ferrer_Branch` atau `Radja_Branch`. Tidak perlu membuat branch baru untuk setiap fitur. Karena nama branch tidak memuat key Jira, key Jira **wajib** ada di setiap commit dan judul pull request agar pekerjaan tetap tertaut ke issue dan status Jira berpindah otomatis.
 
-Aturan branch:
+Alur kerja satu PBI:
 
-- Selalu `git pull origin main` ke branch sendiri sebelum mulai bekerja.
+1. `git checkout NamaPendek_Branch` lalu `git pull origin main`.
+2. Kerjakan PBI; setiap commit memuat key PBI tersebut, misalnya `feat(jadwal): PSKC-13 tambah validasi tanggal`.
+3. Setelah PBI selesai dan uji Dusk lulus, buat **satu pull request untuk PBI itu** dari branch pribadi ke `main`.
+4. Setelah pull request di-merge, jalankan lagi `git pull origin main` sebelum mulai PBI berikutnya.
+
+Aturan branch dan pull request:
+
 - `main` hanya berisi kode yang sudah lolos review dan GitHub Actions.
-- Satu pull request sebaiknya berisi satu PBI atau satu tugas non-PBI, agar mudah direview.
+- **Satu pull request berisi tepat satu PBI** atau satu tugas non-PBI.
+- **Judul pull request hanya memuat satu key Jira.** Jira menautkan pull request ke semua key di judul dan commit-commitnya; jika satu pull request memuat PSKC-13 dan PSKC-14, kedua issue akan ikut berpindah status bersamaan.
+- Jangan mencampur commit dua PBI sebelum PBI pertama di-merge. Jika terpaksa mengerjakan dua PBI bersamaan, selesaikan dan ajukan pull request PBI pertama lebih dulu.
 - Pull request ke `main` direview minimal satu anggota lain.
 
 Judul pull request mengikuti format commit dan dicek otomatis oleh GitHub Actions:
@@ -177,6 +197,7 @@ feat(pemeriksaan): PSKC-8 kelola pemeriksaan bulanan
 
 - [ ] Perubahan hanya berisi satu hal logis.
 - [ ] Format `type(scope): PSKC-xx subjek` sudah benar.
+- [ ] Key `PSKC-xx` di commit sesuai PBI yang sedang dikerjakan (bukan PBI lain).
 - [ ] Tidak ada file sensitif (`.env`, kredensial) atau file sementara.
 - [ ] Kode sudah dijalankan secara lokal tanpa error dan `vendor/bin/pint` sudah dijalankan.
 - [ ] Uji Laravel Dusk terkait sudah dijalankan dan lulus (`docker compose exec app php artisan dusk`).
