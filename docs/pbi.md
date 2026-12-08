@@ -2,7 +2,7 @@
 
 Sumber acuan isi setiap PBI. Kriteria penerimaan di sini sama dengan issue Jira (project **PSKC**). Jika berubah, perbarui Jira dan file ini dalam pull request yang sama, lalu catat alasannya di `docs/keputusan.md`.
 
-Sprint 1: minggu 7–10 · Sprint 2: minggu 11–15 · Story point total: 86
+Sprint 1: minggu 7 hingga 10 · Sprint 2: minggu 11 hingga 15 · Story point total: 86
 
 ## Ringkasan
 
@@ -147,7 +147,7 @@ Sprint 1: minggu 7–10 · Sprint 2: minggu 11–15 · Story point total: 86
 - **Jira:** PSKC-12 (Epic PSKC-25) · **PIC:** Muhammad Zaidan Nur Ihsan · **Sprint:** 2 · **SP:** 3
 - **User story:** Sebagai kader, saya ingin mengelola catatan pemberian vitamin A dan obat cacing agar cakupan suplementasi balita tercatat.
 - **Kriteria penerimaan:**
-  - (C) Catat jenis, tanggal, dan dosis; vitamin A biru untuk usia 6–11 bulan dan merah untuk 12–59 bulan.
+  - (C) Catat jenis, tanggal, dan dosis; vitamin A biru untuk usia 6 hingga 11 bulan dan merah untuk 12 hingga 59 bulan.
   - (R) Riwayat per balita dan rekap per periode; orang tua melihat milik anaknya.
   - (U) Koreksi data.
   - (D) Hapus data salah input dengan konfirmasi.
@@ -227,7 +227,7 @@ Sprint 1: minggu 7–10 · Sprint 2: minggu 11–15 · Story point total: 86
 - **Jira:** PSKC-20 (Epic PSKC-28) · **PIC:** Muhamad Fadil · **Sprint:** 1 · **SP:** 3
 - **User story:** Sebagai kader, saya ingin mencatat hasil skrining perkembangan anak (KPSP) agar keterlambatan perkembangan dapat terdeteksi sejak dini.
 - **Kriteria penerimaan:**
-  - (C) Catat tanggal, kelompok usia KPSP, dan jumlah jawaban “ya”; sistem mengelompokkan hasil: 9–10 sesuai, 7–8 meragukan, ≤6 penyimpangan.
+  - (C) Catat tanggal, kelompok usia KPSP, dan jumlah jawaban “ya”; sistem mengelompokkan hasil: 9 hingga 10 sesuai, 7 hingga 8 meragukan, ≤6 penyimpangan.
   - (R) Riwayat skrining per balita; orang tua melihat milik anaknya dengan catatan bukan diagnosis medis.
   - (U) Koreksi data; hasil dikelompokkan ulang otomatis.
   - (D) Hapus data salah input dengan konfirmasi.
