@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-xl font-semibold">Data Posyandu</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Posyandu</h1>
 
         <x-tombol :href="route('admin.posyandu.create')">Tambah Posyandu</x-tombol>
     </div>
@@ -12,7 +12,7 @@
     <form method="GET" action="{{ route('admin.posyandu.index') }}" class="mb-4 flex gap-2">
         <label for="cari" class="sr-only">Cari nama posyandu</label>
         <input type="search" id="cari" name="cari" value="{{ $cari }}" placeholder="Cari nama posyandu"
-               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
         <x-tombol varian="sekunder">Cari</x-tombol>
     </form>
 
