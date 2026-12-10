@@ -22,7 +22,7 @@
     <div>
         <label for="kondisi" class="mb-1 block text-sm font-medium">Kondisi</label>
         <select id="kondisi" name="kondisi" required
-                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
             <option value="{{ \App\Models\InventarisAlat::KONDISI_BAIK }}"
                     @selected(old('kondisi', $alat?->kondisi ?? \App\Models\InventarisAlat::KONDISI_BAIK) === \App\Models\InventarisAlat::KONDISI_BAIK)>
                 Baik

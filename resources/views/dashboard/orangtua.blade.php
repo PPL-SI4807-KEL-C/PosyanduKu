@@ -3,51 +3,40 @@
 @section('title', 'Dashboard Orang Tua — PosyanduKu')
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-8">
-            <h1 class="text-2xl font-bold text-gray-800">Dashboard Orang Tua</h1>
-            <p class="text-gray-500 mt-1">Selamat datang, {{ $user->name }}.</p>
-        </div>
+    <x-sapaan judul="Dashboard Orang Tua" :nama="$user->name" />
 
-        @php
-            $orangTua = $user->orangTua;
-        @endphp
+    @php
+        $orangTua = $user->orangTua;
+    @endphp
 
-        @if ($orangTua && $orangTua->status_verifikasi === 'menunggu')
-            <div class="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-                <p class="text-amber-800 text-sm font-medium">⏳ Akun Anda sedang menunggu verifikasi dari kader posyandu.</p>
-                <p class="text-amber-600 text-xs mt-1">Beberapa fitur mungkin belum tersedia sampai akun diverifikasi.</p>
+    @if ($orangTua && $orangTua->status_verifikasi === 'menunggu')
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4" role="status">
+            <x-ikon nama="jam" class="mt-0.5 size-5 text-amber-600" />
+            <div>
+                <p class="text-sm font-semibold text-amber-900">Akun Anda sedang menunggu verifikasi dari kader posyandu.</p>
+                <p class="mt-1 text-xs text-amber-700">Beberapa fitur mungkin belum tersedia sampai akun diverifikasi.</p>
             </div>
-        @elseif ($orangTua && $orangTua->status_verifikasi === 'ditolak')
-            <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl">
-                <p class="text-red-800 text-sm font-medium">❌ Verifikasi akun Anda ditolak.</p>
+        </div>
+    @elseif ($orangTua && $orangTua->status_verifikasi === 'ditolak')
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4" role="alert">
+            <x-ikon nama="tanda" class="mt-0.5 size-5 text-red-600" />
+            <div>
+                <p class="text-sm font-semibold text-red-900">Verifikasi akun Anda ditolak.</p>
                 @if ($orangTua->alasan_penolakan)
-                    <p class="text-red-600 text-xs mt-1">Alasan: {{ $orangTua->alasan_penolakan }}</p>
+                    <p class="mt-1 text-xs text-red-700">Alasan: {{ $orangTua->alasan_penolakan }}</p>
                 @endif
             </div>
-        @endif
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-emerald-400">
-                <p class="text-sm text-gray-500">Role</p>
-                <p class="text-xl font-semibold text-gray-800">Orang Tua</p>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-400">
-                <p class="text-sm text-gray-500">Posyandu</p>
-                <p class="text-xl font-semibold text-gray-800">{{ $orangTua?->posyandu?->nama ?? '-' }}</p>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-amber-400">
-                <p class="text-sm text-gray-500">Status Verifikasi</p>
-                <p class="text-xl font-semibold text-gray-800">
-                    {{ ucfirst($orangTua?->status_verifikasi ?? '-') }}
-                </p>
-            </div>
         </div>
+    @endif
 
-        <div class="mt-8 bg-white rounded-xl shadow-sm p-6">
-            <h2 class="text-lg font-semibold text-gray-800 mb-4">Menu Orang Tua</h2>
-            <p class="text-gray-500 text-sm">Fitur melihat data anak, riwayat pemeriksaan, jadwal posyandu, dan konsultasi akan tersedia setelah PBI masing-masing diimplementasikan.</p>
-        </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <x-ringkas label="Role" ikon="hati" warna="emerald">Orang Tua</x-ringkas>
+        <x-ringkas label="Posyandu" ikon="beranda" warna="sky">{{ $orangTua?->posyandu?->nama ?? '-' }}</x-ringkas>
+        <x-ringkas label="Status Verifikasi" ikon="centang" warna="amber">{{ ucfirst($orangTua?->status_verifikasi ?? '-') }}</x-ringkas>
+    </div>
+
+    <div class="mt-10 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-2 text-lg font-bold text-slate-900">Menu Orang Tua</h2>
+        <p class="text-sm leading-relaxed text-slate-500">Fitur melihat data anak, riwayat pemeriksaan, jadwal posyandu, dan konsultasi akan tersedia setelah PBI masing-masing diimplementasikan.</p>
     </div>
 @endsection
-

@@ -3,7 +3,152 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Tema PosyanduKu.
+ * Seluruh halaman memakai kelas emerald-*, slate-*, dan gray-*. Dengan mengganti
+ * nilai skala warna di sini, tampilan semua halaman ikut berubah tanpa mengubah markup.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Warna merek: hijau toska yang segar dan ramah. */
+    --color-emerald-50: #eefaf6;
+    --color-emerald-100: #d4f2e8;
+    --color-emerald-200: #a9e4d1;
+    --color-emerald-300: #75cfb5;
+    --color-emerald-400: #3fb596;
+    --color-emerald-500: #1f9a7e;
+    --color-emerald-600: #137f68;
+    --color-emerald-700: #106655;
+    --color-emerald-800: #115245;
+    --color-emerald-900: #0f4339;
+    --color-emerald-950: #07261f;
+
+    /* Netral: abu-abu kehijauan yang lembut, dipakai untuk slate dan gray sekaligus. */
+    --color-slate-50: #f6f9f7;
+    --color-slate-100: #edf2ef;
+    --color-slate-200: #dde6e1;
+    --color-slate-300: #c2cfc8;
+    --color-slate-400: #92a39b;
+    --color-slate-500: #64766e;
+    --color-slate-600: #4b5b54;
+    --color-slate-700: #38453f;
+    --color-slate-800: #25302b;
+    --color-slate-900: #16201c;
+    --color-slate-950: #0b1210;
+
+    --color-gray-50: #f6f9f7;
+    --color-gray-100: #edf2ef;
+    --color-gray-200: #dde6e1;
+    --color-gray-300: #c2cfc8;
+    --color-gray-400: #92a39b;
+    --color-gray-500: #64766e;
+    --color-gray-600: #4b5b54;
+    --color-gray-700: #38453f;
+    --color-gray-800: #25302b;
+    --color-gray-900: #16201c;
+    --color-gray-950: #0b1210;
+
+    /* Sudut lebih membulat di seluruh aplikasi. Kelas "rounded" polos di Tailwind v4 bernilai tetap, jadi di view diganti rounded-lg. */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.125rem;
+    --radius-3xl: 1.5rem;
+
+    --shadow-xs: 0 1px 2px 0 rgb(16 32 26 / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(16 32 26 / 0.08), 0 1px 2px -1px rgb(16 32 26 / 0.06);
+    --shadow-md: 0 6px 16px -4px rgb(16 32 26 / 0.1), 0 2px 6px -2px rgb(16 32 26 / 0.06);
+    --shadow-lg: 0 16px 32px -8px rgb(16 32 26 / 0.14), 0 4px 10px -4px rgb(16 32 26 / 0.08);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-feature-settings: 'cv11', 'ss01';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -0.015em;
+    }
+
+    ::selection {
+        background: var(--color-emerald-200);
+        color: var(--color-emerald-950);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    /* Kolom isian: cincin fokus seragam untuk semua halaman, termasuk yang memakai markup mentah. */
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+    select,
+    textarea {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--color-emerald-500);
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-emerald-500) 18%, transparent);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-slate-400);
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-emerald-600);
+    }
+
+    input[type='file'] {
+        font-size: 0.875rem;
+    }
+
+    input[type='file']::file-selector-button {
+        margin-right: 0.75rem;
+        border: 1px solid var(--color-slate-300);
+        border-radius: var(--radius-md);
+        background: #fff;
+        padding: 0.375rem 0.75rem;
+        font-weight: 500;
+        color: var(--color-slate-700);
+    }
+
+    input[type='file']::file-selector-button:hover {
+        background: var(--color-slate-50);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-emerald-500);
+        outline-offset: 2px;
+    }
+
+    dialog::backdrop {
+        backdrop-filter: blur(2px);
+    }
+}
+
+@layer utilities {
+    /* Tabel dan daftar lama tetap rapi di layar sempit. */
+    .scroll-halus {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-slate-300) transparent;
+    }
 }
