@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold">Jadwal Kegiatan Posyandu</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Jadwal Kegiatan Posyandu</h1>
             @if ($posyandu)
                 <p class="text-sm text-slate-600">{{ $posyandu->nama }} &middot; {{ $posyandu->wilayah }}</p>
             @endif
@@ -51,7 +51,7 @@
             @endif
             <input type="text" name="cari" value="{{ $cari }}"
                    placeholder="Cari kegiatan / lokasi..."
-                   class="rounded border border-slate-300 px-3 py-1.5 text-xs focus:border-emerald-600 focus:outline-none sm:w-56">
+                   class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs text-xs focus:border-emerald-600 focus:outline-none sm:w-56">
             <x-tombol type="submit" ukuran="kecil" varian="sekunder">
                 Cari
             </x-tombol>
@@ -103,13 +103,13 @@
                 <td class="whitespace-nowrap px-4 py-3 align-top text-right">
                     <div class="flex items-center justify-end gap-1.5">
                         <a href="{{ route('kader.jadwal.show', $item) }}"
-                           class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50">
+                           class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                             Detail
                         </a>
 
                         @if ($item->isBisaDiedit())
                             <a href="{{ route('kader.jadwal.edit', $item) }}"
-                               class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50">
+                               class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                                 Ubah
                             </a>
                             <x-hapus :action="route('kader.jadwal.destroy', $item)"
