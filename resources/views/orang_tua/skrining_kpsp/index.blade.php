@@ -4,14 +4,14 @@
 
 @section('content')
     <div class="mb-4">
-        <h1 class="text-xl font-semibold">Riwayat Skrining Perkembangan Anak</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Riwayat Skrining Perkembangan Anak</h1>
         <p class="text-xs text-slate-500">Hasil skrining KPSP anak Anda yang dicatat kader posyandu.</p>
     </div>
 
     <x-catatan-medis />
 
     @if ($anakList->isEmpty())
-        <div class="mt-4 rounded border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        <div class="mt-4 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
             Belum ada balita yang terdaftar pada akun Anda.
         </div>
     @else
@@ -38,7 +38,7 @@
             </div>
         @endif
 
-        <div class="mt-4 overflow-x-auto rounded border border-slate-200 bg-white">
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
