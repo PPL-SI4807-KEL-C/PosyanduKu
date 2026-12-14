@@ -11,9 +11,9 @@
         <span>{{ $skrining->balita?->nama ?? '-' }}</span>
     </div>
 
-    <div class="max-w-xl rounded border border-slate-200 bg-white p-6">
+    <div class="max-w-xl rounded-xl border border-slate-200 bg-white shadow-sm p-6">
         <div class="mb-4 flex items-center justify-between">
-            <h1 class="text-xl font-semibold">Detail Skrining KPSP</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Detail Skrining KPSP</h1>
             <span @class([
                 'rounded-full px-3 py-1 text-sm font-medium',
                 'bg-emerald-100 text-emerald-800' => $skrining->hasil === 'sesuai',
@@ -48,23 +48,23 @@
             @if ($skrining->catatan)
                 <div>
                     <dt class="mb-1 text-slate-500">Catatan</dt>
-                    <dd class="rounded bg-slate-50 p-3 text-slate-700">{{ $skrining->catatan }}</dd>
+                    <dd class="rounded-lg bg-slate-50 p-3 text-slate-700">{{ $skrining->catatan }}</dd>
                 </div>
             @endif
         </dl>
 
         {{-- Disclaimer: bukan diagnosis medis --}}
-        <div class="mt-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
             ⚠️ Hasil skrining ini <strong>bukan diagnosis medis</strong>. Konsultasikan dengan tenaga kesehatan untuk penanganan lebih lanjut.
         </div>
 
         <div class="mt-6 flex gap-2">
             <a href="{{ route('kader.skrining-kpsp.edit', $skrining) }}"
-               class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+               class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                 Ubah
             </a>
             <a href="{{ route('kader.skrining-kpsp.index') }}"
-               class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+               class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                 Kembali
             </a>
         </div>
