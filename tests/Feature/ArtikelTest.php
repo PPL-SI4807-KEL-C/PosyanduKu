@@ -6,7 +6,7 @@ use App\Models\Artikel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -67,35 +67,50 @@ class ArtikelTest extends TestCase
         ])->assertSessionHasErrors('kategori');
     }
 
-    public function test_kader_dapat_menyimpan_artikel_dengan_gambar(): void
+    public function test_foto_artikel_ditolak_saat_membuat_artikel(): void
     {
-        Storage::fake('public');
         $gambar = UploadedFile::fake()->image('artikel-gizi.jpg', 800, 600);
 
         $this->post(route('kader.artikel.store'), [
-            'judul' => 'Artikel dengan Gambar',
-            'isi' => 'Isi artikel dengan gambar pendukung.',
+            'judul' => 'Artikel Tanpa Foto',
+            'isi' => 'Isi artikel tanpa foto.',
             'kategori' => 'gizi',
             'gambar' => $gambar,
-        ])->assertRedirect(route('kader.artikel.index'))
-            ->assertSessionHas('sukses');
+        ])->assertSessionHasErrors('gambar');
 
-        $artikel = Artikel::where('judul', 'Artikel dengan Gambar')->firstOrFail();
-
-        Storage::disk('public')->assertExists($artikel->gambar);
-        $this->assertStringStartsWith('artikel/', $artikel->gambar);
+        $this->assertDatabaseCount('artikel', 0);
     }
 
-    public function test_gambar_artikel_harus_valid_dan_tidak_melebihi_dua_mb(): void
+    public function test_foto_artikel_ditolak_saat_memperbarui_artikel(): void
     {
-        Storage::fake('public');
+        $artikel = Artikel::factory()->create(['isi' => 'Isi sebelum perubahan.']);
 
-        $this->post(route('kader.artikel.store'), [
-            'judul' => 'Artikel Gambar Tidak Valid',
-            'isi' => 'Isi artikel.',
-            'kategori' => 'gizi',
-            'gambar' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+        $this->put(route('kader.artikel.update', $artikel), [
+            'judul' => $artikel->judul,
+            'isi' => 'Isi yang seharusnya tidak tersimpan.',
+            'kategori' => $artikel->kategori,
+            'status' => Artikel::STATUS_DRAFT,
+            'gambar' => UploadedFile::fake()->image('artikel-gizi.jpg', 800, 600),
         ])->assertSessionHasErrors('gambar');
+
+        $this->assertSame('Isi sebelum perubahan.', $artikel->refresh()->isi);
+    }
+
+    public function test_form_artikel_tidak_menampilkan_input_foto(): void
+    {
+        $this->assertFalse(Schema::hasColumn('artikel', 'gambar'));
+
+        $this->get(route('kader.artikel.create'))
+            ->assertOk()
+            ->assertDontSee('type="file"', false)
+            ->assertDontSee('Gambar artikel');
+
+        $artikel = Artikel::factory()->create();
+
+        $this->get(route('kader.artikel.edit', $artikel))
+            ->assertOk()
+            ->assertDontSee('type="file"', false)
+            ->assertDontSee('Gambar artikel');
     }
 
     // -----------------------------------------------------------------------
