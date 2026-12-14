@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-xl font-semibold">Akun Kader</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Akun Kader</h1>
 
         <x-tombol :href="route('admin.kader.create')">Tambah Kader</x-tombol>
     </div>
@@ -12,7 +12,7 @@
     <form method="GET" action="{{ route('admin.kader.index') }}" class="mb-4 flex flex-wrap gap-2">
         <label for="posyandu" class="sr-only">Posyandu</label>
         <select id="posyandu" name="posyandu"
-                class="rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             <option value="">Semua posyandu</option>
             @foreach ($daftarPosyandu as $pilihan)
                 <option value="{{ $pilihan->id }}" @selected($posyanduId === $pilihan->id)>{{ $pilihan->nama }}</option>
@@ -21,7 +21,7 @@
 
         <label for="cari" class="sr-only">Cari nama atau email</label>
         <input type="search" id="cari" name="cari" value="{{ $cari }}" placeholder="Cari nama atau email"
-               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
 
         <x-tombol varian="sekunder">Tampilkan</x-tombol>
     </form>

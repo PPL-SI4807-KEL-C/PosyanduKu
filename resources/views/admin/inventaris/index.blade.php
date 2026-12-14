@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4">
-        <h1 class="text-xl font-semibold">Inventaris Alat Seluruh Posyandu</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inventaris Alat Seluruh Posyandu</h1>
         <p class="text-sm text-slate-500">Data alat dicatat oleh kader masing-masing posyandu.</p>
     </div>
 
@@ -17,7 +17,7 @@
     <form method="GET" action="{{ route('admin.inventaris.index') }}" class="mb-4 flex flex-wrap items-center gap-2">
         <label for="posyandu_id" class="sr-only">Posyandu</label>
         <select id="posyandu_id" name="posyandu_id"
-                class="rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             <option value="">Semua posyandu</option>
             @foreach ($daftarPosyandu as $posyandu)
                 <option value="{{ $posyandu->id }}" @selected($posyanduId === $posyandu->id)>{{ $posyandu->nama }}</option>
@@ -25,7 +25,7 @@
         </select>
         <label for="cari" class="sr-only">Cari nama atau jenis alat</label>
         <input type="search" id="cari" name="cari" value="{{ $cari }}" placeholder="Cari nama atau jenis alat"
-               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" name="perlu_perhatian" value="1" @checked($hanyaPerluPerhatian)>
             Hanya yang perlu perhatian

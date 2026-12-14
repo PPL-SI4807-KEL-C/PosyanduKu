@@ -11,7 +11,7 @@
     <div>
         <label for="posyandu_id" class="mb-1 block text-sm font-medium">Posyandu tempat bertugas</label>
         <select id="posyandu_id" name="posyandu_id" required
-                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             <option value="">Pilih posyandu</option>
             @foreach ($daftarPosyandu as $pilihan)
                 <option value="{{ $pilihan->id }}" @selected((int) old('posyandu_id', $kader?->posyandu_id) === $pilihan->id)>
@@ -35,7 +35,7 @@
         <div>
             <label for="aktif" class="mb-1 block text-sm font-medium">Status akun</label>
             <select id="aktif" name="aktif"
-                    class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
                 <option value="1" @selected((string) old('aktif', (int) $kader->isAktif()) === '1')>Aktif</option>
                 <option value="0" @selected((string) old('aktif', (int) $kader->isAktif()) === '0')>Nonaktif (tidak dapat login)</option>
             </select>
