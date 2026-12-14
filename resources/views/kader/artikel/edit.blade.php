@@ -6,7 +6,7 @@
     <h1 class="mb-5 text-2xl font-bold tracking-tight text-slate-900">Ubah Artikel</h1>
 
     <form method="POST" action="{{ route('kader.artikel.update', $artikel) }}"
-          class="max-w-3xl rounded-xl border border-slate-200 bg-white shadow-sm p-4" enctype="multipart/form-data">
+          class="max-w-3xl rounded-xl border border-slate-200 bg-white shadow-sm p-4">
         @csrf
         @method('PUT')
 

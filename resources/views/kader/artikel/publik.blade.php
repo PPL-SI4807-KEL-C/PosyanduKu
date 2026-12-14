@@ -39,11 +39,6 @@
             @foreach ($artikel as $item)
                 <a href="{{ route('kader.artikel.show', $item) }}"
                    class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-emerald-400 hover:shadow-sm">
-                    @if ($item->gambar)
-                        <img src="{{ asset('storage/'.$item->gambar) }}"
-                             alt="{{ $item->judul }}"
-                             class="h-44 w-full object-cover">
-                    @endif
                     <div class="flex flex-1 flex-col p-4">
                     <div class="mb-2">
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
