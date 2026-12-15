@@ -23,7 +23,7 @@
 @else
     <div {{ $attributes->class('scroll-halus overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm') }}>
         <table class="min-w-full text-left text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
                 <tr>
                     @foreach ($kolom as $judul)
                         @php

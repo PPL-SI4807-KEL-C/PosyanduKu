@@ -82,17 +82,20 @@
 
             {{-- Navigasi per role (PSKC-32). Menu diatur di App\Support\Navigasi. --}}
             <nav aria-label="Menu utama" class="scroll-halus flex-1 space-y-0.5 overflow-y-auto px-3 py-3 text-sm">
+                @if ($labelRole)
+                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">{{ $labelRole }}</p>
+                @endif
                 @foreach ($menu as $item)
                     <a href="{{ $item['url'] }}"
                        @if ($item['aktif']) aria-current="page" @endif
                        @unless ($item['tersedia']) title="Fitur sedang dikembangkan" @endunless
                        @class([
                            'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition',
-                           'bg-white/10 text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-amber-300' => $item['aktif'],
+                           'bg-emerald-600 text-white shadow-sm' => $item['aktif'],
                            'text-emerald-100 hover:bg-white/5 hover:text-white' => ! $item['aktif'] && $item['tersedia'],
                            'text-emerald-300/70 hover:bg-white/5' => ! $item['aktif'] && ! $item['tersedia'],
                        ])>
-                        <x-ikon :nama="$ikonMenu($item['label'])" class="size-[18px] {{ $item['aktif'] ? 'text-amber-300' : 'text-emerald-300 group-hover:text-white' }}" />
+                        <x-ikon :nama="$ikonMenu($item['label'])" class="size-[18px] {{ $item['aktif'] ? 'text-white' : 'text-emerald-300 group-hover:text-white' }}" />
                         <span class="truncate">{{ $item['label'] }}</span>
                     </a>
                 @endforeach

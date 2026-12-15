@@ -3,9 +3,9 @@
 @section('title', 'Ubah Kader')
 
 @section('content')
-    <h1 class="mb-5 text-2xl font-bold tracking-tight text-slate-900">Ubah Akun Kader</h1>
+    <x-judul-halaman judul="Ubah Akun Kader" :subjudul="$kader->user->name" />
 
-    <form method="POST" action="{{ route('admin.kader.update', $kader) }}" class="max-w-xl rounded-xl border border-slate-200 bg-white shadow-sm p-4">
+    <form method="POST" action="{{ route('admin.kader.update', $kader) }}" class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         @csrf
         @method('PUT')
 
