@@ -3,12 +3,14 @@
     Pemakaian: <x-ikon nama="kalender" class="size-5" />
     nama: beranda | kisi | pengguna | orang | balita | kalender | centang | papan | aktivitas | berkas |
           perisai | hati | buku | kotak | pesan | kirim | keluar | menu | tutup | lokasi | grafik |
-          panah | jam | bintang | daun | tanda
+          panah | jam | bintang | daun | tanda | cari | tambah
 --}}
 @props(['nama' => 'kisi'])
 
 @php
     $jalur = [
+        'cari' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        'tambah' => '<path d="M12 5v14M5 12h14"/>',
         'beranda' => '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
         'kisi' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
         'pengguna' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
