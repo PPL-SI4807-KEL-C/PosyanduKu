@@ -16,10 +16,10 @@
 
     <div class="mb-4">
         <a href="{{ route($indexRoute) }}" class="text-sm text-emerald-700 hover:underline">&larr; Kembali ke daftar</a>
-        <h1 class="mt-2 text-xl font-semibold">Detail Rujukan Balita</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Detail Rujukan Balita</h1>
     </div>
 
-    <section class="grid max-w-3xl gap-4 rounded border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2">
+    <section class="grid max-w-3xl gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-4 text-sm sm:grid-cols-2">
         <div>
             <p class="text-slate-500">Nama balita</p>
             <p class="font-medium">{{ $rujukan->balita?->nama ?? '-' }}</p>
@@ -65,7 +65,7 @@
                   onsubmit="return confirm('Batalkan rujukan ini?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+                <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
                     Batalkan Rujukan
                 </button>
             </form>
@@ -74,7 +74,7 @@
 
     @if ($user->isAdmin() && $rujukan->isMenunggu())
         <section class="mt-6 grid max-w-3xl gap-4 md:grid-cols-2">
-            <form method="POST" action="{{ route('admin.rujukan.terima', $rujukan) }}" class="space-y-3 rounded border border-emerald-200 bg-white p-4">
+            <form method="POST" action="{{ route('admin.rujukan.terima', $rujukan) }}" class="space-y-3 rounded-lg border border-emerald-200 bg-white p-4">
                 @csrf
                 @method('PATCH')
                 <h2 class="font-semibold">Terima rujukan</h2>
@@ -82,25 +82,25 @@
                     <label for="tanggal_penanganan" class="mb-1 block text-sm">Tanggal penanganan</label>
                     <input id="tanggal_penanganan" name="tanggal_penanganan" type="date" required
                            value="{{ old('tanggal_penanganan') }}"
-                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm">
+                           class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm">
                     @error('tanggal_penanganan') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" class="rounded bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
                     Terima Rujukan
                 </button>
             </form>
 
-            <form method="POST" action="{{ route('admin.rujukan.tolak', $rujukan) }}" class="space-y-3 rounded border border-red-200 bg-white p-4">
+            <form method="POST" action="{{ route('admin.rujukan.tolak', $rujukan) }}" class="space-y-3 rounded-lg border border-red-200 bg-white p-4">
                 @csrf
                 @method('PATCH')
                 <h2 class="font-semibold">Tolak rujukan</h2>
                 <div>
                     <label for="catatan_bidan" class="mb-1 block text-sm">Catatan bidan</label>
                     <textarea id="catatan_bidan" name="catatan_bidan" rows="3" required maxlength="5000"
-                              class="w-full rounded border border-slate-300 px-3 py-2 text-sm">{{ old('catatan_bidan') }}</textarea>
+                              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm">{{ old('catatan_bidan') }}</textarea>
                     @error('catatan_bidan') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+                <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
                     Tolak Rujukan
                 </button>
             </form>
