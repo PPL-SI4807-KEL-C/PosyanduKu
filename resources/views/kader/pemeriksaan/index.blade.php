@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold">Pemeriksaan Bulanan Balita</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pemeriksaan Bulanan Balita</h1>
             <p class="text-xs text-slate-500">Pemantauan berat, tinggi, dan perhitungan status gizi balita.</p>
         </div>
 
@@ -15,7 +15,7 @@
     {{-- Filter balita --}}
     <form method="GET" action="{{ route('kader.pemeriksaan.index') }}" class="mb-4 flex gap-2">
         <label for="balita_id" class="sr-only">Filter Balita</label>
-        <select id="balita_id" name="balita_id" class="rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+        <select id="balita_id" name="balita_id" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
             <option value="">-- Semua Balita --</option>
             @foreach ($balitaList as $b)
                 <option value="{{ $b->id }}" @selected($balitaAktif === $b->id)>{{ $b->nama }}</option>
@@ -23,7 +23,7 @@
         </select>
         <x-tombol varian="sekunder">Filter</x-tombol>
         @if ($balitaAktif)
-            <a href="{{ route('kader.pemeriksaan.index') }}" class="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Reset</a>
+            <a href="{{ route('kader.pemeriksaan.index') }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Reset</a>
         @endif
     </form>
 
