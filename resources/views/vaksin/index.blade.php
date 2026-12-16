@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-    <h1 class="text-2xl font-bold text-gray-800">Daftar Jenis Vaksin</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Daftar Jenis Vaksin</h1>
     <a href="{{ route('vaksin.create') }}"
        class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
         + Tambah Jenis Vaksin
