@@ -4,12 +4,12 @@
 
 @section('content')
     <div class="mb-4">
-        <h1 class="text-xl font-semibold">Riwayat Pertumbuhan Anak</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Riwayat Pertumbuhan Anak</h1>
         <p class="text-xs text-slate-500">Pantau catatan pemeriksaan bulanan serta grafik pertumbuhan berat dan tinggi badan anak Anda.</p>
     </div>
 
     @if ($anakList->isEmpty())
-        <div class="rounded border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        <div class="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
             Belum ada balita yang terdaftar pada akun Anda.
         </div>
     @else
@@ -30,7 +30,7 @@
         @endif
 
         @if ($balitaTerpilih)
-            <div class="mb-6 rounded border border-slate-200 bg-white p-4">
+            <div class="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-semibold text-slate-800">{{ $balitaTerpilih->nama }}</h2>
@@ -44,7 +44,7 @@
 
             {{-- Grafik Pertumbuhan --}}
             @if (! empty($riwayatGrafik) && count($riwayatGrafik) > 0)
-                <div class="mb-6 rounded border border-slate-200 bg-white p-6">
+                <div class="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
                     <h2 class="mb-4 text-base font-semibold">Grafik Pertumbuhan Anak</h2>
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
