@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # "edited" agar cek judul berjalan ulang saat judul PR diubah, tanpa perlu commit kosong.
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
 
@@ -28,6 +30,8 @@ jobs:
 
   tests:
     name: Test dan gaya kode
+    # Mengubah judul/deskripsi PR tidak mengubah kode, jadi test tidak perlu diulang.
+    if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     services:
       mysql:
