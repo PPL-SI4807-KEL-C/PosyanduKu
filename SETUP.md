@@ -91,6 +91,10 @@ git push -u origin Ferrer_Branch
 | Menjalankan Composer | `docker compose exec app composer <perintah>` |
 | Reset database + data contoh | `docker compose exec app php artisan migrate:fresh --seed` |
 | Menjalankan test | `docker compose exec app php artisan test` |
+| Menjalankan uji browser (Laravel Dusk) | `docker compose exec -e DUSK_DRIVER_URL=http://selenium:4444/wd/hub -e DUSK_APP_URL=http://web:8000 app php artisan dusk` |
+| Menjalankan satu file uji Dusk | tambahkan path di akhir perintah Dusk, mis. `... php artisan dusk tests/Browser/KelolaPosyanduTest.php` |
+| Membangun ulang CSS/JS setelah mengubah view atau `app.css` | `npm run build` (atau `npm run dev` selama mengembangkan) |
+| Membersihkan cache route, config, dan view | `docker compose exec app php artisan optimize:clear` |
 | Masuk ke shell container | `docker compose exec app bash` |
 | Masuk ke MySQL | `docker compose exec db mysql -uposyanduku -psecret posyanduku` |
 
@@ -110,7 +114,7 @@ docker compose up -d --build
 
 ### Akun contoh
 
-Semua akun memakai kata sandi `password`. Akun ini baru dapat dipakai login setelah fitur autentikasi (non-PBI) dipasang.
+Semua akun memakai kata sandi `password`. Uji Dusk juga memakai akun-akun ini, jadi jalankan `migrate:fresh --seed` sebelum `php artisan dusk`.
 
 | Role | Email |
 |---|---|
@@ -189,9 +193,9 @@ Daftar persiapan mengikuti jadwal pengembangan di proposal.
 | ERD final (`docs/posyanduku_erd.sql`, sesuai class diagram Proposal V03) | Ferrer | Selesai |
 | Setup repository, Laravel, dan Docker | Ferrer | Selesai |
 | Seeder data master (posyandu, akun, orang tua, balita, jenis vaksin) | Ferrer | Selesai |
-| Autentikasi dan hak akses (FR-08): register orang tua (memilih posyandu, membuat baris `orang_tua` berstatus `menunggu`), login, logout, middleware role; orang tua belum terverifikasi tidak dapat melihat data balita (PBI-04) | Radja | Belum |
-| Layout Blade dan navigasi per role | Ferrer | Belum |
-| Setup Laravel Dusk di Docker (container Selenium/Chrome); database uji terpisah, mis. `posyanduku_test` | Firman | Belum |
+| Autentikasi dan hak akses (FR-08): register orang tua (memilih posyandu, membuat baris `orang_tua` berstatus `menunggu`), login, logout, middleware role; orang tua belum terverifikasi tidak dapat melihat data balita (PBI-04) | Radja | Selesai |
+| Layout Blade dan navigasi per role | Ferrer | Selesai |
+| Setup Laravel Dusk di Docker (container Selenium/Chrome) | Firman | Selesai (dijalankan lokal; belum ada job Dusk di GitHub Actions) |
 
 ---
 
@@ -209,3 +213,31 @@ Daftar persiapan mengikuti jadwal pengembangan di proposal.
 | `Unable to locate file in Vite manifest` | Jalankan `npm run dev` di laptop |
 | Perubahan `.env` tidak terbaca | `docker compose exec app php artisan config:clear` |
 | Aplikasi terasa lambat di Windows | Simpan folder proyek di dalam WSL (mis. `\\wsl$\Ubuntu\home\<user>\PosyanduKu`) agar akses file container lebih cepat |
+| Route atau view baru tidak muncul, atau test gagal dengan `Route [...] not defined` | Cache lama dari `php artisan optimize` masih aktif. Jalankan `docker compose exec app php artisan optimize:clear` |
+| Tampilan tidak berubah setelah mengubah kelas Tailwind | Aset belum dibangun ulang. Jalankan `npm run build` atau biarkan `npm run dev` berjalan |
+| Uji Dusk gagal acak dengan `StaleElementReferenceException` | Test membaca halaman sebelum halaman baru selesai dimuat. Setelah `press()` atau `clickLink()`, tunggu dulu dengan `waitForText('...')` atau `waitUntil(...)` sebelum `assertSee` |
+| Uji Dusk gagal dengan `Timeout when executing request` | Container Selenium baru menyala atau kehabisan memori. Ulangi; jika berulang, `docker compose restart selenium` |
+
+---
+
+## 6. Deploy dan demo (Railway)
+
+Aplikasi demo di Railway dibangun dari `Dockerfile` di root proyek: aset Vite dibangun di tahap `node`, lalu container PHP menjalankan `storage:link`, `migrate --force`, dan `php artisan serve` pada port `$PORT`. Setiap push ke `main` membangun ulang image secara otomatis.
+
+Variabel lingkungan minimal di Railway:
+
+| Variabel | Nilai |
+|---|---|
+| `APP_KEY` | hasil `php artisan key:generate --show` |
+| `APP_URL` | URL publik Railway |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | dari layanan MySQL Railway |
+
+Data contoh untuk demo diisi sekali lewat Railway shell: `php artisan db:seed --force`. Jangan memakai data warga sungguhan.
+
+Persiapan sebelum demo atau Sprint Review:
+
+1. `git pull origin main`, lalu `docker compose exec app composer install` dan `npm run build`.
+2. `docker compose exec app php artisan migrate:fresh --seed` agar data contoh bersih.
+3. `docker compose exec app php artisan test`, lalu jalankan uji Dusk (perintah di bagian 2).
+4. Buka halaman demo sekali sebelum presentasi (dashboard tiap role) agar view sudah terkompilasi.
+5. Setel zoom browser ke 100% (`Ctrl + 0`); tampilan dirancang untuk zoom normal.

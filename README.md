@@ -486,7 +486,7 @@ Semua halaman memakai layout dan komponen bersama (PSKC-32). Jangan membuat layo
 @section('title', 'Data Pemeriksaan')
 
 @section('content')
-    <h1 class="mb-4 text-xl font-semibold">Data Pemeriksaan</h1>
+    <x-judul-halaman judul="Data Pemeriksaan" subjudul="Riwayat pemeriksaan bulanan balita." />
     ...
 @endsection
 ```
@@ -517,6 +517,35 @@ Menu setiap PBI sudah terdaftar di `app/Support/Navigasi.php` (konstanta `MENU`)
 | `<x-alert>` | Kotak pesan. `jenis`: `sukses`, `gagal`, `info` | `<x-alert jenis="info">Data belum diverifikasi.</x-alert>` |
 | `<x-kartu>` | Kotak konten berjudul | `<x-kartu judul="Riwayat">...</x-kartu>` |
 | `<x-catatan-medis>` | Catatan wajib "bukan diagnosis medis" untuk hasil status gizi dan skrining | `<x-catatan-medis />` |
+| `<x-judul-halaman>` | Judul halaman beserta keterangan singkat | `<x-judul-halaman judul="Data Balita" subjudul="Balita di posyandu Anda." />` |
+| `<x-kolom-cari>` | Kolom pencarian berikon untuk baris alat di atas tabel (nama input `cari`) | `<x-kolom-cari :value="$cari" placeholder="Cari nama balita" />` |
+| `<x-pilihan>` | Select berlabel; gaya dan pesan galat sama dengan `<x-input>` | `<x-pilihan name="status" label="Status">...option...</x-pilihan>` |
+| `<x-ikon>` | Ikon garis (gaya Lucide), mis. `kalender`, `cari`, `tambah`, `kotak` | `<x-ikon nama="tambah" class="size-4" />` |
+| `<x-kartu-angka>` | Kartu satu angka ringkasan (dashboard) | `<x-kartu-angka label="Total balita" :nilai="$jumlah" keterangan="+6 bulan ini" />` |
+| `<x-batang-gizi>` | Batang persentase status gizi (dashboard) | `<x-batang-gizi :status-gizi="$ringkasan['status_gizi']" />` |
+| `<x-agenda-terdekat>` | Daftar kegiatan posyandu terdekat (dashboard) | `<x-agenda-terdekat :agenda="$ringkasan['jadwal_terdekat']" />` |
+
+### Pola halaman daftar dan form
+
+Halaman daftar mengikuti desain Figma: judul, lalu satu baris alat (cari dan filter di kiri, tombol tambah di kanan), lalu tabel.
+
+```blade
+<x-judul-halaman judul="Data Balita" subjudul="Balita yang terdaftar di posyandu Anda." />
+
+<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <form method="GET" action="{{ route('kader.balita.index') }}" class="flex flex-1 flex-wrap items-center gap-2">
+        <x-kolom-cari :value="$cari" placeholder="Cari nama balita" />
+        <x-tombol varian="sekunder">Cari</x-tombol>
+    </form>
+
+    <x-tombol :href="route('kader.balita.create')">
+        <x-ikon nama="tambah" class="size-4" />
+        Tambah Balita
+    </x-tombol>
+</div>
+```
+
+Form tambah dan ubah memakai kartu `max-w-3xl` dengan isian dua kolom di desktop: bungkus isian dengan `<div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">`. Contoh lengkap ada di `resources/views/admin/kader/_form.blade.php`.
 
 Contoh `<x-tabel>` dengan `<x-hapus>` (lengkapnya di `resources/views/admin/posyandu/index.blade.php`):
 
