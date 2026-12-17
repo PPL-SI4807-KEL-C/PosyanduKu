@@ -7,7 +7,7 @@
 
         <div class="mb-6">
             <a href="{{ route('skdn.index') }}" class="text-sm text-emerald-600 hover:underline">&larr; Kembali ke daftar</a>
-            <h1 class="text-2xl font-bold text-gray-800 mt-2">Laporan SKDN — {{ $laporan->periode }}</h1>
+            <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Laporan SKDN — {{ $laporan->periode }}</h1>
         </div>
 
         {{-- Flash messages --}}
