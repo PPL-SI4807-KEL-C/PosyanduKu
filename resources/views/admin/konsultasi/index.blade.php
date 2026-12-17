@@ -5,14 +5,14 @@
 @section('content')
     <div class="space-y-5">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Konsultasi Orang Tua</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Konsultasi Orang Tua</h1>
             <p class="text-sm text-slate-500">Daftar pertanyaan yang diajukan kepada bidan.</p>
         </div>
 
         <form method="GET" class="flex items-end gap-2">
             <div>
                 <label for="status" class="mb-1 block text-sm font-medium">Status</label>
-                <select id="status" name="status" class="rounded border border-slate-300 px-3 py-2">
+                <select id="status" name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs">
                     <option value="">Semua</option>
                     @foreach (['menunggu' => 'Menunggu', 'dijawab' => 'Dijawab', 'ditutup' => 'Ditutup'] as $value => $label)
                         <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>

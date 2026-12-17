@@ -22,7 +22,7 @@
                     @method('PATCH')
                     <div>
                         <label for="jawaban" class="mb-1 block text-sm font-medium">Jawaban Bidan</label>
-                        <textarea id="jawaban" name="jawaban" rows="6" required maxlength="5000" class="w-full rounded border border-slate-300 px-3 py-2">{{ old('jawaban') }}</textarea>
+                        <textarea id="jawaban" name="jawaban" rows="6" required maxlength="5000" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs">{{ old('jawaban') }}</textarea>
                         @error('jawaban')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <x-tombol type="submit">Jawab dan Tutup Pertanyaan</x-tombol>
