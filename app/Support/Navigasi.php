@@ -61,6 +61,7 @@ class Navigasi
             ['label' => 'Inventaris Alat', 'route' => 'kader.inventaris.index', 'aktif' => 'kader.inventaris.*', 'pbi' => 'PBI-03', 'pic' => 'Ferrer'],
         ],
         self::ROLE_ORANG_TUA => [
+            ['label' => 'Dashboard', 'route' => 'dashboard', 'aktif' => 'dashboard', 'pbi' => 'Non-PBI (FR-10)', 'pic' => 'Ferrer'],
             ['label' => 'Anak Saya', 'route' => 'orang-tua.balita.index', 'aktif' => 'orang-tua.balita.*', 'pbi' => 'PBI-05', 'pic' => 'Wildan'],
             ['label' => 'Pertumbuhan', 'route' => 'orang-tua.pemeriksaan.index', 'aktif' => 'orang-tua.pemeriksaan.*', 'pbi' => 'PBI-08', 'pic' => 'Abdurrahman'],
             ['label' => 'Imunisasi', 'route' => 'orang-tua.imunisasi.index', 'aktif' => 'orang-tua.imunisasi.*', 'pbi' => 'PBI-11', 'pic' => 'Zaidan'],

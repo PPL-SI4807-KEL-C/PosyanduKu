@@ -4,135 +4,118 @@
 
 @section('content')
     @php
-        // Warna seragam untuk grafik dan batang persentase status gizi.
-        $warnaGizi = ['#1f9a7e', '#f5b83d', '#e5584f', '#4c8bd8', '#8b6fd1', '#8a9a94'];
+        $namaDepan = \App\Support\RingkasanDashboard::sapaan($pengguna->name);
+        $ruteInventaris = route($posyandu ? 'kader.inventaris.index' : 'admin.inventaris.index', ['perlu_perhatian' => 1]);
     @endphp
 
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Dashboard</h1>
-        <p class="mt-1 text-sm text-slate-500">
-            {{ $posyandu ? $posyandu->nama.' · '.$posyandu->wilayah : 'Ringkasan semua posyandu' }}
-        </p>
-    </div>
-
-    <div @class(['mb-6 grid grid-cols-2 gap-4 md:grid-cols-4', 'lg:grid-cols-5' => ! $posyandu])>
-        <x-kartu>
-            <p class="text-sm text-slate-500">Balita aktif</p>
-            <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900" data-ringkasan="jumlah-balita">{{ $ringkasan['jumlah_balita'] }}</p>
-        </x-kartu>
-        @unless ($posyandu)
-            <x-kartu>
-                <p class="text-sm text-slate-500">Posyandu aktif</p>
-                <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900" data-ringkasan="posyandu-aktif">{{ $ringkasan['jumlah_posyandu_aktif'] }}</p>
-            </x-kartu>
-        @endunless
-        <x-kartu>
-            <p class="text-sm text-slate-500">Sudah diperiksa</p>
-            <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900" data-ringkasan="balita-diperiksa">{{ $ringkasan['jumlah_balita_diperiksa'] }}</p>
-        </x-kartu>
-        <x-kartu>
-            <p class="text-sm text-slate-500">Berisiko stunting</p>
-            <p class="mt-1 text-3xl font-extrabold tracking-tight text-red-600" data-ringkasan="berisiko-stunting">{{ $ringkasan['jumlah_berisiko_stunting'] }}</p>
-        </x-kartu>
-        <x-kartu>
-            <p class="text-sm text-slate-500">Alat perlu perhatian</p>
-            <p class="mt-1 text-3xl font-extrabold tracking-tight text-amber-600" data-ringkasan="alat-perlu-perhatian">
-                {{ $ringkasan['jumlah_alat_perlu_perhatian'] }}
-                <span class="text-sm font-medium tracking-normal text-slate-500">dari {{ $ringkasan['jumlah_alat'] }} alat</span>
+        @if ($posyandu)
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Halo, {{ $namaDepan }}</h1>
+            <p class="mt-1 text-sm text-slate-500">Ringkasan tugas {{ $posyandu->nama }} · {{ $posyandu->wilayah }}</p>
+        @else
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Selamat datang, {{ $namaDepan }}</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Ringkasan kegiatan
+                <span class="font-semibold text-slate-700" data-ringkasan="posyandu-aktif">{{ $ringkasan['jumlah_posyandu_aktif'] }}</span>
+                posyandu aktif bulan ini
             </p>
-            <a href="{{ route($posyandu ? 'kader.inventaris.index' : 'admin.inventaris.index', ['perlu_perhatian' => 1]) }}"
-               class="mt-1 inline-block text-xs font-semibold text-emerald-700 hover:underline">Lihat inventaris</a>
-        </x-kartu>
+        @endif
     </div>
 
-    <div class="grid gap-5 md:grid-cols-2">
-        <x-kartu judul="Status gizi (pemeriksaan terakhir)">
-            @if ($ringkasan['status_gizi'] === [])
-                <p class="text-sm text-slate-500">Belum ada data pemeriksaan.</p>
-            @else
-                <div class="mx-auto mb-4 h-56 max-w-xs">
-                    <canvas id="grafik-status-gizi" role="img"
-                            aria-label="Grafik persentase status gizi balita dari pemeriksaan terakhir"></canvas>
-                </div>
+    <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        @if ($posyandu)
+            <x-kartu-angka label="Balita terdaftar" :nilai="$ringkasan['jumlah_balita']"
+                           :keterangan="'di '.$posyandu->nama" data-ringkasan="jumlah-balita" />
+            <x-kartu-angka label="Belum diperiksa" :nilai="$ringkasan['jumlah_belum_diperiksa_bulan_ini']"
+                           keterangan="bulan ini" :nada="$ringkasan['jumlah_belum_diperiksa_bulan_ini'] > 0 ? 'amber' : 'emerald'"
+                           data-ringkasan="belum-diperiksa" />
+            <x-kartu-angka label="Jadwal terdekat" :nilai="$ringkasan['jumlah_jadwal_minggu_ini']"
+                           keterangan="7 hari ke depan" data-ringkasan="jadwal-minggu-ini" />
+            <x-kartu-angka label="Rujukan aktif" :nilai="$ringkasan['jumlah_rujukan_aktif']"
+                           keterangan="perlu tindak lanjut" :nada="$ringkasan['jumlah_rujukan_aktif'] > 0 ? 'red' : 'emerald'"
+                           data-ringkasan="rujukan-aktif" />
+        @else
+            <x-kartu-angka label="Total balita" :nilai="$ringkasan['jumlah_balita']"
+                           :keterangan="'+'.$ringkasan['balita_baru_bulan_ini'].' bulan ini'" data-ringkasan="jumlah-balita" />
+            <x-kartu-angka label="Diperiksa bulan ini" :nilai="$ringkasan['jumlah_diperiksa_bulan_ini']"
+                           :keterangan="($ringkasan['jumlah_balita'] > 0 ? round($ringkasan['jumlah_diperiksa_bulan_ini'] / $ringkasan['jumlah_balita'] * 100) : 0).'% dari total'"
+                           data-ringkasan="diperiksa-bulan-ini" />
+            <x-kartu-angka label="Perlu perhatian" :nilai="$ringkasan['jumlah_gizi_kurang_buruk']"
+                           keterangan="gizi kurang / buruk" :nada="$ringkasan['jumlah_gizi_kurang_buruk'] > 0 ? 'amber' : 'emerald'"
+                           data-ringkasan="gizi-kurang-buruk" />
+            <x-kartu-angka label="Alat perlu perhatian" :nilai="$ringkasan['jumlah_alat_perlu_perhatian']"
+                           :keterangan="'dari '.$ringkasan['jumlah_alat'].' alat · Lihat inventaris'" :href="$ruteInventaris"
+                           nada="amber" data-ringkasan="alat-perlu-perhatian" />
+        @endif
+    </div>
 
-                <ul class="space-y-3">
-                    @foreach ($ringkasan['status_gizi'] as $baris)
-                        <li>
-                            <div class="flex justify-between gap-3 text-sm">
-                                <span class="flex items-center gap-2 font-medium text-slate-700">
-                                    <span class="size-2.5 rounded-full" style="background-color: {{ $warnaGizi[$loop->index % count($warnaGizi)] }}"></span>
-                                    {{ $baris['status'] }}
-                                </span>
-                                <span class="text-slate-500">{{ $baris['jumlah'] }} balita · {{ $baris['persen'] }}%</span>
-                            </div>
-                            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                                <div class="h-2 rounded-full" style="width: {{ $baris['persen'] }}%; background-color: {{ $warnaGizi[$loop->index % count($warnaGizi)] }}"></div>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+    @if ($posyandu && $ringkasan['jumlah_alat_perlu_perhatian'] > 0)
+        <x-alert jenis="info">
+            {{ $ringkasan['jumlah_alat_perlu_perhatian'] }} dari {{ $ringkasan['jumlah_alat'] }} alat perlu perhatian (rusak atau kalibrasi lebih dari 1 tahun).
+            <a href="{{ $ruteInventaris }}" class="font-semibold underline" data-ringkasan="alat-perlu-perhatian">Lihat inventaris</a>
+        </x-alert>
+    @endif
+
+    <div class="grid gap-5 lg:grid-cols-5">
+        <x-kartu judul="Status gizi balita" class="lg:col-span-3">
+            <x-batang-gizi :status-gizi="$ringkasan['status_gizi']" />
+
+            @if ($ringkasan['status_gizi'] !== [])
+                <p class="mt-4 text-xs text-slate-600">
+                    <span class="font-semibold text-red-600" data-ringkasan="berisiko-stunting">{{ $ringkasan['jumlah_berisiko_stunting'] }}</span>
+                    balita berisiko stunting (TB/U di bawah −2 SD), dari {{ $ringkasan['jumlah_balita_diperiksa'] }} balita yang pernah diperiksa.
+                </p>
             @endif
             <x-catatan-medis />
         </x-kartu>
 
-        <x-kartu judul="Jadwal terdekat">
-            @if ($ringkasan['jadwal_terdekat'] === [])
-                <p class="text-sm text-slate-500">Belum ada jadwal kegiatan mendatang.</p>
-            @else
-                <ul class="divide-y divide-slate-100 text-sm">
-                    @foreach ($ringkasan['jadwal_terdekat'] as $jadwal)
-                        <li class="py-3">
-                            <p class="font-semibold text-slate-900">{{ $jadwal->kegiatan }}</p>
-                            <p class="text-slate-500">
-                                {{ \Illuminate\Support\Carbon::parse($jadwal->tanggal)->translatedFormat('l, j F Y') }}
-                                · {{ substr($jadwal->jam, 0, 5) }}
-                                · {{ $jadwal->lokasi }}
-                                @unless ($posyandu)
-                                    · {{ $jadwal->posyandu }}
-                                @endunless
-                            </p>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+        <x-kartu judul="Jadwal terdekat" class="lg:col-span-2">
+            <x-agenda-terdekat :agenda="$ringkasan['jadwal_terdekat']" :tampilkan-posyandu="! $posyandu" />
+        </x-kartu>
+
+        <x-kartu judul="Pemeriksaan 6 bulan terakhir" class="lg:col-span-5">
+            <div class="h-56">
+                <canvas id="grafik-pemeriksaan" role="img"
+                        aria-label="Grafik jumlah pemeriksaan balita per bulan selama enam bulan terakhir"></canvas>
+            </div>
+            <ul class="sr-only">
+                @foreach ($ringkasan['tren_pemeriksaan'] as $baris)
+                    <li>{{ $baris['bulan'] }}: {{ $baris['jumlah'] }} pemeriksaan</li>
+                @endforeach
+            </ul>
         </x-kartu>
     </div>
 
-    @if ($ringkasan['status_gizi'] !== [])
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                if (typeof Chart === 'undefined') {
-                    return; // Tanpa koneksi CDN, daftar persentase di bawah grafik tetap tampil.
-                }
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') {
+                return; // Tanpa koneksi CDN, data tetap tersedia di daftar tersembunyi untuk pembaca layar.
+            }
 
-                const statusGizi = @json($ringkasan['status_gizi']);
+            const tren = @json($ringkasan['tren_pemeriksaan']);
 
-                new Chart(document.getElementById('grafik-status-gizi'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: statusGizi.map((baris) => baris.status),
-                        datasets: [{
-                            data: statusGizi.map((baris) => baris.jumlah),
-                            backgroundColor: @json($warnaGizi),
-                            borderColor: '#ffffff',
-                            borderWidth: 3,
-                        }],
+            new Chart(document.getElementById('grafik-pemeriksaan'), {
+                type: 'bar',
+                data: {
+                    labels: tren.map((baris) => baris.bulan),
+                    datasets: [{
+                        label: 'Pemeriksaan',
+                        data: tren.map((baris) => baris.jumlah),
+                        backgroundColor: '#1f9a7e',
+                        borderRadius: 6,
+                        maxBarThickness: 48,
+                    }],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#edf2ef' } },
+                        x: { grid: { display: false } },
                     },
-                    options: {
-                        maintainAspectRatio: false,
-                        cutout: '66%',
-                        plugins: {
-                            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 16 } },
-                            tooltip: {
-                                callbacks: {
-                                    label: (konteks) => `${konteks.label}: ${konteks.raw} balita (${statusGizi[konteks.dataIndex].persen}%)`,
-                                },
-                            },
-                        },
-                    },
-                });
+                },
             });
-        </script>
-    @endif
+        });
+    </script>
 @endsection
