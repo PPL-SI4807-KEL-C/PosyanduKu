@@ -7,9 +7,8 @@
     $punyaSidebar = $pengguna && $menu !== [];
     $layoutPenuh = View::hasSection('layout_penuh');
 
-    $beranda = Route::has('dashboard') && $pengguna?->role !== \App\Support\Navigasi::ROLE_ORANG_TUA
-        ? route('dashboard')
-        : url('/');
+    // Semua role yang login (termasuk orang tua) kini punya dashboard sendiri.
+    $beranda = Route::has('dashboard') && $pengguna ? route('dashboard') : url('/');
 
     $inisial = $pengguna
         ? \Illuminate\Support\Str::of($pengguna->name)->trim()->explode(' ')->filter()->take(2)
@@ -129,7 +128,7 @@
             'sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur',
             'lg:hidden' => $punyaSidebar,
         ])>
-            <div @class(['flex h-16 items-center justify-between gap-3 px-4 sm:px-6', 'mx-auto max-w-6xl lg:px-8' => ! $punyaSidebar])>
+            <div @class(['flex h-16 items-center justify-between gap-3 px-4 sm:px-6', 'mx-auto max-w-6xl xl:max-w-7xl 2xl:max-w-[88rem] lg:px-8' => ! $punyaSidebar])>
                 <div class="flex items-center gap-2">
                     @if ($punyaSidebar)
                         <button type="button" id="tombol-menu" class="-ml-1.5 rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Buka menu" aria-controls="sidebar">
@@ -170,7 +169,7 @@
 
         @if ($layoutPenuh)
             @if (session('sukses') || session('success') || session('gagal') || session('error'))
-                <div class="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+                <div class="mx-auto w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[88rem] px-4 pt-6 sm:px-6 lg:px-8">
                     @if (session('sukses') || session('success'))
                         <x-alert jenis="sukses">{{ session('sukses') ?? session('success') }}</x-alert>
                     @endif
@@ -185,7 +184,7 @@
                 @yield('content')
             </main>
         @else
-            <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="mx-auto w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[88rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 @if (session('sukses') || session('success'))
                     <x-alert jenis="sukses">{{ session('sukses') ?? session('success') }}</x-alert>
                 @endif
@@ -199,7 +198,7 @@
         @endif
 
         <footer class="border-t border-slate-200 bg-white">
-            <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
+            <div class="mx-auto flex max-w-6xl xl:max-w-7xl 2xl:max-w-[88rem] flex-wrap justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
                 <p>&copy; {{ now()->year }} {{ config('app.name', 'PosyanduKu') }} · Pemantauan gizi dan imunisasi balita</p>
                 <p>Kelompok C PPL-SI4807</p>
             </div>
