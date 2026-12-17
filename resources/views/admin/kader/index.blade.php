@@ -29,7 +29,7 @@
 
     <x-tabel :data="$kader"
              :kolom="['Nama', ['label' => 'Email', 'kelas' => 'hidden md:table-cell'], 'Posyandu', ['label' => 'Telepon', 'kelas' => 'hidden md:table-cell'], 'Status', '']"
-             kosong="Belum ada akun kader.">
+             :kosong="$cari !== '' || $posyanduId ? 'Tidak ada akun kader yang cocok dengan filter.' : 'Belum ada akun kader.'">
         @foreach ($kader as $item)
             <tr>
                 <td class="px-4 py-3 font-semibold text-slate-900">{{ $item->user->name }}</td>
