@@ -68,7 +68,7 @@ class NavigasiTest extends TestCase
 
         $this->assertContains('Anak Saya', $label);
         $this->assertContains('Artikel', $label);
-        $this->assertNotContains('Dashboard', $label);
+        $this->assertSame('Dashboard', $label[0], 'Dashboard orang tua menjadi menu pertama.');
         $this->assertNotContains('Posyandu', $label);
     }
 
