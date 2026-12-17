@@ -73,6 +73,16 @@ class PosyanduTest extends TestCase
             ->assertDontSee('Posyandu Mawar 02');
     }
 
+    public function test_pencarian_tanpa_hasil_menampilkan_pesan_kosong(): void
+    {
+        Posyandu::factory()->create(['nama' => 'Posyandu Melati 01']);
+
+        $this->get(route('admin.posyandu.index', ['cari' => 'Anggrek']))
+            ->assertOk()
+            ->assertSee('Tidak ada posyandu dengan nama “Anggrek”.')
+            ->assertDontSee('Posyandu Melati 01');
+    }
+
     public function test_daftar_posyandu_memakai_pagination(): void
     {
         Posyandu::factory()->count(12)->create();
