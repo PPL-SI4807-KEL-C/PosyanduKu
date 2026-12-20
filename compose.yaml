@@ -8,6 +8,11 @@ services:
       - "${APP_PORT:-8000}:8000"
     volumes:
       - .:/var/www/html
+    environment:
+      # Dipakai Laravel Dusk: Chrome berjalan di container selenium, dan dari sana
+      # aplikasi dibuka lewat alias jaringan "web", bukan localhost.
+      DUSK_DRIVER_URL: "${DUSK_DRIVER_URL:-http://selenium:4444/wd/hub}"
+      DUSK_APP_URL: "${DUSK_APP_URL:-http://web:8000}"
     networks:
       default:
         aliases:
