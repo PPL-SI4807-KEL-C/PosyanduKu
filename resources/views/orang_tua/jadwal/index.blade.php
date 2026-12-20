@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-5">
-        <h1 class="text-xl font-semibold">Jadwal Kegiatan Posyandu</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Jadwal Kegiatan Posyandu</h1>
         <p class="text-sm text-slate-600">
             Agenda kegiatan penimbangan, imunisasi, dan pemeriksaan balita di
             <span class="font-medium text-emerald-800">{{ $posyandu->nama ?? 'Posyandu' }}</span>
@@ -30,7 +30,7 @@
     </div>
 
     @if ($jadwal->isEmpty())
-        <div class="rounded border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+        <div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
             <svg class="mx-auto h-10 w-10 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.253M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
             </svg>
@@ -64,7 +64,7 @@
                             </p>
                         </div>
 
-                        <div class="mt-3 rounded bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                        <div class="mt-3 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
                             <span class="font-semibold text-slate-800">Agenda:</span>
                             <p class="mt-0.5 whitespace-pre-line">{{ $item->kegiatan }}</p>
                         </div>

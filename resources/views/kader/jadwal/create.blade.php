@@ -9,11 +9,11 @@
             <span class="mx-1">/</span>
             <span>Tambah</span>
         </nav>
-        <h1 class="text-xl font-semibold">Tambah Jadwal Kegiatan</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Tambah Jadwal Kegiatan</h1>
         <p class="text-sm text-slate-600">Jadwalkan agenda posyandu baru untuk kader dan warga terdaftar.</p>
     </div>
 
-    <form method="POST" action="{{ route('kader.jadwal.store') }}" class="max-w-2xl rounded border border-slate-200 bg-white p-5 shadow-sm">
+    <form method="POST" action="{{ route('kader.jadwal.store') }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         @csrf
 
         @include('kader.jadwal._form')

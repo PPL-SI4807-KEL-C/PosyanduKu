@@ -10,7 +10,7 @@
             <span>Detail</span>
         </nav>
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold">Detail Jadwal Kegiatan</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Detail Jadwal Kegiatan</h1>
             <div class="flex items-center gap-2">
                 @if ($jadwal->isBisaDiedit())
                     <x-tombol :href="route('kader.jadwal.edit', $jadwal)" varian="sekunder">
@@ -88,7 +88,7 @@
 
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-medium text-slate-500">Rencana & Agenda Kegiatan</dt>
-                    <dd class="mt-1 whitespace-pre-line rounded bg-slate-50 p-3 text-sm text-slate-800">
+                    <dd class="mt-1 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
                         {{ $jadwal->kegiatan }}
                     </dd>
                 </div>
