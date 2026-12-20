@@ -119,6 +119,26 @@ class KelolaKaderTest extends DuskTestCase
         });
     }
 
+    public function test_admin_memfilter_kader_per_posyandu_dan_mencari_nama(): void
+    {
+        $this->browse(function (Browser $browser) {
+            // (R) Filter per posyandu
+            $browser->loginAs($this->admin())
+                ->visit('/admin/kader')
+                ->assertSeeIn('table', 'Kader Melati')
+                ->assertSeeIn('table', 'Kader Mawar')
+                ->select('posyandu', (string) $this->posyanduId('Posyandu Mawar 02'))
+                ->press('Tampilkan')
+                ->waitUntil("new URLSearchParams(window.location.search).has('posyandu') && document.readyState === 'complete'")
+                ->assertSeeIn('table', 'Kader Mawar')
+                ->assertDontSeeIn('table', 'Kader Melati');
+
+            // (R) Pencarian nama tanpa hasil menampilkan pesan kosong
+            $browser->visit('/admin/kader?cari='.urlencode('Tidak Ada Kader'))
+                ->assertSee('Tidak ada akun kader yang cocok dengan filter.');
+        });
+    }
+
     private function posyanduId(string $nama): int
     {
         return (int) Posyandu::where('nama', $nama)->value('id');

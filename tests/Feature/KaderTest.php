@@ -100,6 +100,30 @@ class KaderTest extends TestCase
             ->assertDontSee($mawar->user->email);
     }
 
+    public function test_daftar_kader_dapat_dicari_berdasarkan_nama_atau_email(): void
+    {
+        $siti = Kader::factory()->create();
+        $siti->user->update(['name' => 'Siti Aminah', 'email' => 'siti@posyanduku.test']);
+        $rina = Kader::factory()->create();
+        $rina->user->update(['name' => 'Rina Marlina', 'email' => 'rina@posyanduku.test']);
+
+        $this->actingAs($this->admin());
+
+        $this->get(route('admin.kader.index', ['cari' => 'Aminah']))
+            ->assertOk()
+            ->assertSee('Siti Aminah')
+            ->assertDontSee('Rina Marlina');
+
+        $this->get(route('admin.kader.index', ['cari' => 'rina@']))
+            ->assertOk()
+            ->assertSee('Rina Marlina')
+            ->assertDontSee('Siti Aminah');
+
+        $this->get(route('admin.kader.index', ['cari' => 'tidak ada']))
+            ->assertOk()
+            ->assertSee('Tidak ada akun kader yang cocok dengan filter.');
+    }
+
     public function test_admin_memindahkan_posyandu_dan_menonaktifkan_kader(): void
     {
         $kader = Kader::factory()->create();
