@@ -13,7 +13,7 @@
         <p class="text-sm text-slate-600">Jadwalkan agenda posyandu baru untuk kader dan warga terdaftar.</p>
     </div>
 
-    <form method="POST" action="{{ route('kader.jadwal.store') }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white shadow-sm p-5 shadow-sm">
+    <form method="POST" action="{{ route('kader.jadwal.store') }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         @csrf
 
         @include('kader.jadwal._form')

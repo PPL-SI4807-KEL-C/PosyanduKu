@@ -178,7 +178,7 @@ class JadwalKegiatanTest extends TestCase
         $this->assertSame('Agenda Baru', $jadwal->kegiatan);
     }
 
-    public function test_jadwal_dibatalkan_atau_selesai_tidak_dapat_diedit(): void
+    public function test_jadwal_dibatalkan_tidak_dapat_diedit(): void
     {
         $akun = $this->buatAkunPosyandu();
 
@@ -197,6 +197,36 @@ class JadwalKegiatanTest extends TestCase
             ->assertSessionHas('gagal');
 
         $this->put(route('kader.jadwal.update', $jadwalBatal), [
+            'tanggal' => now()->addDays(5)->toDateString(),
+            'jam' => '09:00',
+            'lokasi' => 'Pos RT 02',
+            'kegiatan' => 'Coba Ubah',
+        ])
+            ->assertRedirect(route('kader.jadwal.index'))
+            ->assertSessionHas('gagal');
+    }
+
+    public function test_jadwal_selesai_tidak_dapat_diedit(): void
+    {
+        $akun = $this->buatAkunPosyandu();
+
+        $jadwalSelesai = JadwalPosyandu::create([
+            'posyandu_id' => $akun['posyandu']->id,
+            'tanggal' => now()->subDays(2)->toDateString(),
+            'jam' => '08:00',
+            'lokasi' => 'Pos RT 01',
+            'kegiatan' => 'Agenda Sudah Selesai',
+            'status' => JadwalPosyandu::STATUS_DIJADWALKAN,
+        ]);
+
+        $this->assertTrue($jadwalSelesai->isSelesai());
+
+        $this->actingAs($akun['kader'])
+            ->get(route('kader.jadwal.edit', $jadwalSelesai))
+            ->assertRedirect(route('kader.jadwal.index'))
+            ->assertSessionHas('gagal');
+
+        $this->put(route('kader.jadwal.update', $jadwalSelesai), [
             'tanggal' => now()->addDays(5)->toDateString(),
             'jam' => '09:00',
             'lokasi' => 'Pos RT 02',

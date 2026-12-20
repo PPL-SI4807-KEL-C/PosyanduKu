@@ -13,7 +13,7 @@
         <p class="text-sm text-slate-600">Perbarui tanggal, waktu, lokasi, atau deskripsi agenda posyandu.</p>
     </div>
 
-    <form method="POST" action="{{ route('kader.jadwal.update', $jadwal) }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white shadow-sm p-5 shadow-sm">
+    <form method="POST" action="{{ route('kader.jadwal.update', $jadwal) }}" class="max-w-2xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         @csrf
         @method('PUT')
 
