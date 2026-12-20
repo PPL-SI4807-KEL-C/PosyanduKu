@@ -5,7 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-2xl">
         <div class="mb-6 flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-800">Detail Pemberian</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Detail Pemberian</h1>
             <a href="{{ route('kader.suplementasi.index') }}" class="text-sm text-gray-600 hover:underline">&larr; Kembali</a>
         </div>
         <dl class="space-y-4 rounded-xl bg-white p-6 shadow-sm">

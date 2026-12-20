@@ -7,7 +7,7 @@
 
         <div class="mb-6">
             <a href="{{ route('skdn.show', $laporan) }}" class="text-sm text-emerald-600 hover:underline">&larr; Kembali ke detail</a>
-            <h1 class="text-2xl font-bold text-gray-800 mt-2">Edit Laporan SKDN</h1>
+            <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Edit Laporan SKDN</h1>
             <p class="text-gray-500 text-sm">Posyandu: <strong>{{ $laporan->posyandu->nama }}</strong></p>
         </div>
 

@@ -3,7 +3,7 @@
 @section('title', $menu['label'])
 
 @section('content')
-    <h1 class="mb-4 text-xl font-semibold">{{ $menu['label'] }}</h1>
+    <h1 class="mb-5 text-2xl font-bold tracking-tight text-slate-900">{{ $menu['label'] }}</h1>
 
     <x-kartu>
         @if ($sudahTersedia)
@@ -19,7 +19,7 @@
                 <dt class="text-slate-500">PIC</dt>
                 <dd>{{ $menu['pic'] }}</dd>
                 <dt class="text-slate-500">Nama route</dt>
-                <dd><code class="rounded bg-slate-100 px-1">{{ $menu['route'] }}</code></dd>
+                <dd><code class="rounded-lg bg-slate-100 px-1">{{ $menu['route'] }}</code></dd>
             </dl>
         @endif
     </x-kartu>

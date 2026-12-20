@@ -6,7 +6,7 @@
     <div class="space-y-5">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-slate-800">Tanya Bidan</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Tanya Bidan</h1>
                 <p class="text-sm text-slate-500">Pertanyaan tentang kesehatan anak Anda.</p>
             </div>
             <x-tombol :href="route('orang-tua.konsultasi.create')">Ajukan Pertanyaan</x-tombol>

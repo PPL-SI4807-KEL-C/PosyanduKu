@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold">Rujukan Balita</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Rujukan Balita</h1>
             <p class="text-xs text-slate-500">Tindak lanjut pemeriksaan balita yang berisiko.</p>
         </div>
 

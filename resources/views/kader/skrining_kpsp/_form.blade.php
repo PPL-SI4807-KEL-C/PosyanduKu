@@ -11,7 +11,7 @@
         <label for="balita_id" class="mb-1 block text-sm font-medium">Balita</label>
         <select id="balita_id" name="balita_id" required
                 @disabled($skrining !== null)
-                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-sm disabled:bg-slate-100 disabled:text-slate-500">
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-sm disabled:bg-slate-100 disabled:text-slate-500">
             <option value="">-- Pilih balita --</option>
             @foreach ($balitaList as $balita)
                 <option value="{{ $balita->id }}"
@@ -33,7 +33,7 @@
         <input type="date" id="tanggal" name="tanggal" required
                max="{{ today()->toDateString() }}"
                value="{{ old('tanggal', $skrining?->tanggal) }}"
-               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
         @error('tanggal')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror
@@ -42,7 +42,7 @@
     <div>
         <label for="kelompok_usia_bulan" class="mb-1 block text-sm font-medium">Kelompok usia KPSP (bulan)</label>
         <select id="kelompok_usia_bulan" name="kelompok_usia_bulan" required
-                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
             <option value="">-- Pilih kelompok usia --</option>
             @foreach ($kelompokUsia as $usia)
                 <option value="{{ $usia }}"
@@ -62,7 +62,7 @@
         </label>
         <input type="number" id="jumlah_ya" name="jumlah_ya" min="0" max="10" required
                value="{{ old('jumlah_ya', $skrining?->jumlah_ya) }}"
-               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
+               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none sm:max-w-xs">
         <p class="mt-1 text-xs text-slate-500">
             9–10 = Sesuai &bull; 7–8 = Meragukan &bull; ≤6 = Penyimpangan
         </p>
@@ -74,7 +74,7 @@
     <div>
         <label for="catatan" class="mb-1 block text-sm font-medium">Catatan (opsional)</label>
         <textarea id="catatan" name="catatan" rows="3" maxlength="255"
-                  class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">{{ old('catatan', $skrining?->catatan) }}</textarea>
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs text-sm focus:border-emerald-600 focus:outline-none">{{ old('catatan', $skrining?->catatan) }}</textarea>
         @error('catatan')
             <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
         @enderror

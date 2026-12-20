@@ -67,7 +67,6 @@ class Pemeriksaan extends Model
         $zBbu = null;
         $zTbu = null;
         $zBbtb = null;
-        $status = [];
 
         // BB/U
         $acuanBbu = StandarAntropometri::cariAcuan('BB/U', $jenisKelamin, $umurBulan);
@@ -87,44 +86,11 @@ class Pemeriksaan extends Model
             $zBbtb = $acuanBbtb->hitungZScore($berat);
         }
 
-        // Susun keterangan status gizi
-        if ($zBbu !== null) {
-            if ($zBbu < -3) {
-                $status[] = 'BB/U: Gizi buruk';
-            } elseif ($zBbu < -2) {
-                $status[] = 'BB/U: Gizi kurang';
-            } elseif ($zBbu <= 1) {
-                $status[] = 'BB/U: Gizi baik';
-            } else {
-                $status[] = 'BB/U: Risiko gizi lebih';
-            }
-        }
-
-        if ($zTbu !== null) {
-            if ($zTbu < -3) {
-                $status[] = 'TB/U: Sangat pendek';
-            } elseif ($zTbu < -2) {
-                $status[] = 'TB/U: Pendek';
-            } elseif ($zTbu <= 3) {
-                $status[] = 'TB/U: Normal';
-            } else {
-                $status[] = 'TB/U: Tinggi';
-            }
-        }
-
-        if ($zBbtb !== null) {
-            if ($zBbtb < -3) {
-                $status[] = 'BB/TB: Gizi buruk';
-            } elseif ($zBbtb < -2) {
-                $status[] = 'BB/TB: Gizi kurang';
-            } elseif ($zBbtb <= 1) {
-                $status[] = 'BB/TB: Gizi baik';
-            } elseif ($zBbtb <= 2) {
-                $status[] = 'BB/TB: Risiko gizi lebih';
-            } else {
-                $status[] = 'BB/TB: Gizi lebih';
-            }
-        }
+        $status = array_filter([
+            self::statusBbu($zBbu),
+            self::statusTbu($zTbu),
+            self::statusBbtb($zBbtb),
+        ]);
 
         $berisiko = $zTbu !== null && $zTbu < -2;
 
@@ -135,6 +101,49 @@ class Pemeriksaan extends Model
             'status_gizi' => implode('; ', $status) ?: 'Belum dapat dihitung',
             'berisiko_stunting' => $berisiko,
         ];
+    }
+
+    private static function statusBbu(?float $zScore): ?string
+    {
+        if ($zScore === null) {
+            return null;
+        }
+
+        return match (true) {
+            $zScore < -3 => 'BB/U: Gizi buruk',
+            $zScore < -2 => 'BB/U: Gizi kurang',
+            $zScore <= 1 => 'BB/U: Gizi baik',
+            default => 'BB/U: Risiko gizi lebih',
+        };
+    }
+
+    private static function statusTbu(?float $zScore): ?string
+    {
+        if ($zScore === null) {
+            return null;
+        }
+
+        return match (true) {
+            $zScore < -3 => 'TB/U: Sangat pendek',
+            $zScore < -2 => 'TB/U: Pendek',
+            $zScore <= 3 => 'TB/U: Normal',
+            default => 'TB/U: Tinggi',
+        };
+    }
+
+    private static function statusBbtb(?float $zScore): ?string
+    {
+        if ($zScore === null) {
+            return null;
+        }
+
+        return match (true) {
+            $zScore < -3 => 'BB/TB: Gizi buruk',
+            $zScore < -2 => 'BB/TB: Gizi kurang',
+            $zScore <= 1 => 'BB/TB: Gizi baik',
+            $zScore <= 2 => 'BB/TB: Risiko gizi lebih',
+            default => 'BB/TB: Gizi lebih',
+        };
     }
 
     // -----------------------------------------------------------------------

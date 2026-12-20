@@ -4,10 +4,10 @@
 
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-xl font-semibold">Artikel Edukasi</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Artikel Edukasi</h1>
 
         <a href="{{ route('kader.artikel.create') }}"
-           class="rounded bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+           class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
             Tulis Artikel
         </a>
     </div>
@@ -35,16 +35,15 @@
     </div>
 
     @if ($artikel->isEmpty())
-        <p class="rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
+        <p class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
             Belum ada artikel.
         </p>
     @else
-        <div class="overflow-x-auto rounded border border-slate-200 bg-white">
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-slate-100 text-slate-600">
                     <tr>
                         <th class="px-4 py-2 font-medium">Judul</th>
-                        <th class="px-4 py-2 font-medium">Gambar</th>
                         <th class="px-4 py-2 font-medium">Kategori</th>
                         <th class="hidden px-4 py-2 font-medium md:table-cell">Penulis</th>
                         <th class="px-4 py-2 font-medium">Status</th>
@@ -59,15 +58,6 @@
                                    class="hover:text-emerald-700 hover:underline">
                                     {{ $item->judul }}
                                 </a>
-                            </td>
-                            <td class="px-4 py-2">
-                                @if ($item->gambar)
-                                    <img src="{{ asset('storage/'.$item->gambar) }}"
-                                         alt="{{ $item->judul }}"
-                                         class="h-12 w-16 rounded border object-cover">
-                                @else
-                                    <span class="text-xs text-slate-400">-</span>
-                                @endif
                             </td>
                             <td class="px-4 py-2">
                                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
@@ -90,7 +80,7 @@
                             <td class="px-4 py-2">
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('kader.artikel.edit', $item) }}"
-                                       class="rounded border border-slate-300 px-3 py-1 text-xs hover:bg-slate-100">
+                                       class="rounded-lg border border-slate-300 bg-white px-3 py-1 shadow-xs text-xs hover:bg-slate-100">
                                         Ubah
                                     </a>
                                     @if ($item->isDraft())
@@ -99,7 +89,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                    class="rounded border border-red-300 px-3 py-1 text-xs text-red-700 hover:bg-red-50">
+                                                    class="rounded-lg border border-red-300 px-3 py-1 text-xs text-red-700 hover:bg-red-50">
                                                 Hapus
                                             </button>
                                         </form>

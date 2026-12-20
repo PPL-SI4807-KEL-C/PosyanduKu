@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold">Tabel Standar Antropometri</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Tabel Standar Antropometri</h1>
             <p class="text-xs text-slate-500">Standar acuan WHO / Permenkes No. 2 Tahun 2020 untuk perhitungan status gizi balita.</p>
         </div>
 
@@ -17,14 +17,14 @@
 
     {{-- Filter indeks & jenis kelamin --}}
     <form method="GET" action="{{ route('admin.antropometri.index') }}" class="mb-4 flex flex-wrap gap-2">
-        <select name="indeks" class="rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+        <select name="indeks" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             <option value="">-- Semua Indeks --</option>
             @foreach (\App\Models\StandarAntropometri::INDEKS as $idx)
                 <option value="{{ $idx }}" @selected($indeksAktif === $idx)>{{ $idx }} ({{ \App\Models\StandarAntropometri::LABEL_INDEKS[$idx] }})</option>
             @endforeach
         </select>
 
-        <select name="jenis_kelamin" class="rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+        <select name="jenis_kelamin" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
             <option value="">-- Semua Jenis Kelamin --</option>
             <option value="L" @selected($jkAktif === 'L')>Laki-laki (L)</option>
             <option value="P" @selected($jkAktif === 'P')>Perempuan (P)</option>
@@ -32,7 +32,7 @@
 
         <x-tombol varian="sekunder">Filter</x-tombol>
         @if ($indeksAktif || $jkAktif)
-            <a href="{{ route('admin.antropometri.index') }}" class="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Reset</a>
+            <a href="{{ route('admin.antropometri.index') }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Reset</a>
         @endif
     </form>
 

@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4">
-        <h1 class="text-xl font-semibold">Artikel Edukasi</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Artikel Edukasi</h1>
         <p class="mt-1 text-sm text-slate-500">Informasi kesehatan anak dari tim posyandu.</p>
     </div>
 
@@ -31,19 +31,14 @@
     </div>
 
     @if ($artikel->isEmpty())
-        <p class="rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
+        <p class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">
             Belum ada artikel yang diterbitkan.
         </p>
     @else
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach ($artikel as $item)
                 <a href="{{ route('kader.artikel.show', $item) }}"
-                   class="flex flex-col overflow-hidden rounded border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-sm">
-                    @if ($item->gambar)
-                        <img src="{{ asset('storage/'.$item->gambar) }}"
-                             alt="{{ $item->judul }}"
-                             class="h-44 w-full object-cover">
-                    @endif
+                   class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-emerald-400 hover:shadow-sm">
                     <div class="flex flex-1 flex-col p-4">
                     <div class="mb-2">
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">

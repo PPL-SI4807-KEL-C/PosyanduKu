@@ -13,9 +13,9 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {{-- Kartu Detail Hasil Pemeriksaan --}}
-        <div class="rounded border border-slate-200 bg-white p-6 lg:col-span-1">
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 lg:col-span-1">
             <div class="mb-4 flex items-center justify-between">
-                <h1 class="text-xl font-semibold">Hasil Pemeriksaan</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Hasil Pemeriksaan</h1>
                 @if ($pemeriksaan->berisiko_stunting)
                     <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">
                         Risiko Stunting
@@ -70,14 +70,14 @@
                 </div>
                 <div class="border-b border-slate-100 pb-2">
                     <dt class="mb-1 text-slate-500">Status Gizi Lengkap</dt>
-                    <dd class="rounded bg-slate-50 p-2 font-medium text-slate-800">{{ $pemeriksaan->status_gizi ?? 'Normal' }}</dd>
+                    <dd class="rounded-lg bg-slate-50 p-2 font-medium text-slate-800">{{ $pemeriksaan->status_gizi ?? 'Normal' }}</dd>
                 </div>
                 <div class="flex justify-between border-b border-slate-100 pb-2">
                     <dt class="text-slate-500">Kader Pemeriksa</dt>
                     <dd>{{ $pemeriksaan->kader?->user?->name ?? '-' }}</dd>
                 </div>
                 @if ($pemeriksaan->alasan_koreksi)
-                    <div class="rounded bg-amber-50 p-2 text-xs text-amber-800">
+                    <div class="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
                         <strong>Catatan Koreksi:</strong> {{ $pemeriksaan->alasan_koreksi }}
                     </div>
                 @endif
@@ -87,14 +87,14 @@
 
             <div class="mt-6 flex gap-2">
                 <x-tombol :href="route('kader.pemeriksaan.edit', $pemeriksaan)" varian="sekunder">Koreksi Data</x-tombol>
-                <a href="{{ route('kader.pemeriksaan.index') }}" class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+                <a href="{{ route('kader.pemeriksaan.index') }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                     Kembali
                 </a>
             </div>
         </div>
 
         {{-- Grafik Riwayat Pertumbuhan (Chart.js) --}}
-        <div class="rounded border border-slate-200 bg-white p-6 lg:col-span-2">
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 lg:col-span-2">
             <h2 class="mb-4 text-lg font-semibold">Grafik Pertumbuhan Balita</h2>
             @if ($riwayatGrafik->isEmpty())
                 <p class="text-sm text-slate-500">Belum ada riwayat grafik yang cukup.</p>

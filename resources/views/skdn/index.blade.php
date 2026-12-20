@@ -3,12 +3,12 @@
 @section('title', 'Laporan SKDN — PosyanduKu')
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="w-full">
 
         {{-- Header --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">Laporan SKDN</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Laporan SKDN</h1>
                 <p class="text-gray-500 text-sm mt-1">
                     S = Sasaran, K = Punya KMS, D = Datang Ditimbang, N = Berat Naik
                 </p>

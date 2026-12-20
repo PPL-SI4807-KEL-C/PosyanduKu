@@ -10,7 +10,7 @@
     $ruteDetail = $isOrangTua ? 'orang-tua.imunisasi.show' : 'imunisasi.show';
 @endphp
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-    <h1 class="text-2xl font-bold text-gray-800">Catatan Imunisasi</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Catatan Imunisasi</h1>
     @unless ($isOrangTua)
         <a href="{{ route('imunisasi.create') }}"
            class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">

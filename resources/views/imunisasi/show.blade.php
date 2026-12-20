@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-4xl mx-auto">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">Detail Imunisasi</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Detail Imunisasi</h1>
         <a href="{{ route(auth()->user()->isOrangTua() ? 'orang-tua.imunisasi.index' : 'imunisasi.index') }}"
            class="text-gray-600 hover:text-gray-800 text-sm font-medium">
             &larr; Kembali

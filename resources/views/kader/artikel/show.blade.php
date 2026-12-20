@@ -13,7 +13,7 @@
         <span class="truncate">{{ $artikel->judul }}</span>
     </div>
 
-    <article class="max-w-3xl rounded border border-slate-200 bg-white p-6">
+    <article class="max-w-3xl rounded-xl border border-slate-200 bg-white shadow-sm p-6">
         <div class="mb-2 flex flex-wrap items-center gap-2">
             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
                 {{ $artikel->labelKategori() }}
@@ -28,18 +28,12 @@
             </span>
         </div>
 
-        <h1 class="mb-2 text-2xl font-bold text-slate-900">{{ $artikel->judul }}</h1>
+        <h1 class="mb-2 text-2xl font-bold tracking-tight text-slate-900">{{ $artikel->judul }}</h1>
 
         <p class="mb-6 text-sm text-slate-500">
             Ditulis oleh {{ $artikel->penulis?->name ?? '-' }} &bull;
             {{ $artikel->updated_at->isoFormat('D MMMM YYYY') }}
         </p>
-
-        @if ($artikel->gambar)
-            <img src="{{ asset('storage/'.$artikel->gambar) }}"
-                 alt="{{ $artikel->judul }}"
-                 class="mb-6 max-h-[420px] w-full rounded border object-cover">
-        @endif
 
         <div class="prose prose-sm max-w-none text-slate-700">
             {!! nl2br(e($artikel->isi)) !!}
@@ -48,12 +42,12 @@
         <div class="mt-8 flex gap-2 border-t border-slate-100 pt-4">
             @if (! auth()->user()->isOrangTua())
                 <a href="{{ route('kader.artikel.edit', $artikel) }}"
-                   class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+                   class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                     Ubah
                 </a>
             @endif
             <a href="{{ route($routeDaftar) }}"
-               class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
+               class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50">
                 Kembali
             </a>
         </div>

@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-2xl mx-auto">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">Catat Imunisasi</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Catat Imunisasi</h1>
         <a href="{{ route('imunisasi.index') }}"
            class="text-gray-600 hover:text-gray-800 text-sm font-medium">
             &larr; Kembali
