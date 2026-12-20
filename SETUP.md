@@ -91,8 +91,9 @@ git push -u origin Ferrer_Branch
 | Menjalankan Composer | `docker compose exec app composer <perintah>` |
 | Reset database + data contoh | `docker compose exec app php artisan migrate:fresh --seed` |
 | Menjalankan test | `docker compose exec app php artisan test` |
-| Menjalankan uji browser (Laravel Dusk) | `docker compose exec -e DUSK_DRIVER_URL=http://selenium:4444/wd/hub -e DUSK_APP_URL=http://web:8000 app php artisan dusk` |
-| Menjalankan satu file uji Dusk | tambahkan path di akhir perintah Dusk, mis. `... php artisan dusk tests/Browser/KelolaPosyanduTest.php` |
+| Menjalankan uji browser (Laravel Dusk) | `docker compose exec app php artisan dusk` (alamat Selenium dan aplikasi sudah diatur di `compose.yaml`) |
+| Menjalankan satu file uji Dusk | `docker compose exec app php artisan dusk tests/Browser/KelolaPosyanduTest.php` |
+| Menjalankan uji Dusk beberapa kelas | `docker compose exec app php artisan dusk --filter "KelolaPosyanduTest\|KelolaKaderTest"` |
 | Membangun ulang CSS/JS setelah mengubah view atau `app.css` | `npm run build` (atau `npm run dev` selama mengembangkan) |
 | Membersihkan cache route, config, dan view | `docker compose exec app php artisan optimize:clear` |
 | Masuk ke shell container | `docker compose exec app bash` |
@@ -216,6 +217,7 @@ Daftar persiapan mengikuti jadwal pengembangan di proposal.
 | Route atau view baru tidak muncul, atau test gagal dengan `Route [...] not defined` | Cache lama dari `php artisan optimize` masih aktif. Jalankan `docker compose exec app php artisan optimize:clear` |
 | Tampilan tidak berubah setelah mengubah kelas Tailwind | Aset belum dibangun ulang. Jalankan `npm run build` atau biarkan `npm run dev` berjalan |
 | Uji Dusk gagal acak dengan `StaleElementReferenceException` | Test membaca halaman sebelum halaman baru selesai dimuat. Setelah `press()` atau `clickLink()`, tunggu dulu dengan `waitForText('...')` atau `waitUntil(...)` sebelum `assertSee` |
+| Uji Dusk gagal dengan `Invalid path to Chromedriver` | Container `app` dibuat sebelum `compose.yaml` memuat `DUSK_DRIVER_URL`. Jalankan `docker compose up -d` agar container dibuat ulang, lalu ulangi perintah Dusk |
 | Uji Dusk gagal dengan `Timeout when executing request` | Container Selenium baru menyala atau kehabisan memori. Ulangi; jika berulang, `docker compose restart selenium` |
 
 ---
