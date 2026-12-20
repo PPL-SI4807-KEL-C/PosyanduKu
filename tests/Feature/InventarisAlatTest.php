@@ -146,6 +146,32 @@ class InventarisAlatTest extends TestCase
         $this->assertSame(['Alat Rusak'], $respons->viewData('alat')->pluck('nama')->all());
     }
 
+    public function test_daftar_dapat_dicari_berdasarkan_nama_atau_jenis(): void
+    {
+        InventarisAlat::factory()->for($this->posyandu)->create(['nama' => 'Dacin 25 kg', 'jenis' => 'Timbangan dacin']);
+        InventarisAlat::factory()->for($this->posyandu)->create(['nama' => 'Pita LILA', 'jenis' => 'Pita LILA']);
+
+        $berdasarkanNama = $this->get(route('kader.inventaris.index', ['cari' => 'Dacin']))->assertOk();
+        $this->assertSame(['Dacin 25 kg'], $berdasarkanNama->viewData('alat')->pluck('nama')->all());
+
+        $berdasarkanJenis = $this->get(route('kader.inventaris.index', ['cari' => 'timbangan']))->assertOk();
+        $this->assertSame(['Dacin 25 kg'], $berdasarkanJenis->viewData('alat')->pluck('nama')->all());
+
+        $this->get(route('kader.inventaris.index', ['cari' => 'tidak ada']))
+            ->assertOk()
+            ->assertSee('Tidak ada alat yang cocok dengan filter.');
+    }
+
+    public function test_batas_kalibrasi_tepat_satu_tahun_belum_ditandai(): void
+    {
+        $tepatSetahun = InventarisAlat::factory()->for($this->posyandu)->create(['tanggal_kalibrasi' => today()->subYear()]);
+        $lewatSehari = InventarisAlat::factory()->for($this->posyandu)->create(['tanggal_kalibrasi' => today()->subYear()->subDay()]);
+
+        $this->assertFalse($tepatSetahun->fresh()->isPerluKalibrasi(), 'Kalibrasi tepat satu tahun lalu masih berlaku.');
+        $this->assertTrue($lewatSehari->fresh()->isPerluKalibrasi(), 'Lewat satu hari dari setahun perlu kalibrasi ulang.');
+        $this->assertSame([$lewatSehari->id], InventarisAlat::query()->perluPerhatian()->pluck('id')->all());
+    }
+
     public function test_admin_melihat_alat_semua_posyandu_dan_dapat_memfilter(): void
     {
         $posyanduLain = Posyandu::factory()->create(['nama' => 'Posyandu Mawar']);
