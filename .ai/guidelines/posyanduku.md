@@ -14,7 +14,7 @@ Pedoman ini berlaku untuk seluruh anggota Kelompok C (PPL-SI4807) dan untuk asis
 1. Satu PBI = satu fitur dengan **CRUD penuh** (tambah, lihat, ubah, hapus) untuk satu entitas data.
 2. **Independen**: PBI tidak boleh sekadar menampilkan data hasil PBI anggota lain. Relasi ke data master memakai **seeder bersama**, bukan menunggu fitur anggota lain.
 3. Satu PBI hanya punya **satu tujuan bisnis** dan berkerumitan menengah.
-4. Fitur wajib **non-PBI**: landing page, register, login, logout, notifikasi, dan dashboard.
+4. Fitur wajib **non-PBI**: landing page, register, login, logout, dan dashboard.
 
 ## Kepemilikan kode
 
